@@ -18,7 +18,10 @@ import Premium from "./pages/Premium";
 import Join from "./pages/Join";
 import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
+import AdminDashboard from "./pages/AdminDashboard";
+import VendorPanel from "./pages/VendorPanel";
 import NotFound from "./pages/NotFound";
+import { ProtectedRoute } from "./components/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -43,7 +46,21 @@ const App = () => (
           <Route path="/premium" element={<Premium />} />
           <Route path="/join" element={<Join />} />
           <Route path="/auth" element={<Auth />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin" element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/vendor" element={
+            <ProtectedRoute allowedRoles={['vendor']}>
+              <VendorPanel />
+            </ProtectedRoute>
+          } />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
