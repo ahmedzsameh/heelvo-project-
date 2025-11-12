@@ -10,15 +10,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { MapPin, Star, Phone, Mail, Heart, ChevronLeft, ChevronRight } from "lucide-react";
 import { Rating } from 'react-simple-star-rating';
 import useEmblaCarousel from 'embla-carousel-react';
+import { CouponItem } from "@/components/CouponItem";
+import { RedeemPinDialog } from "@/components/RedeemPinDialog";
+import { useToast } from "@/hooks/use-toast";
 
 const StoreDetails = () => {
   const { storeName } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [isFavorite, setIsFavorite] = useState(false);
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState("");
   const [selectedLocation, setSelectedLocation] = useState(0);
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
+  const [redeemedCoupons, setRedeemedCoupons] = useState<string[]>([]);
+  const [redeemDialogOpen, setRedeemDialogOpen] = useState(false);
+  const [selectedCouponForRedeem, setSelectedCouponForRedeem] = useState<any>(null);
   
   // Mock store data
   const stores: Record<string, any> = {
@@ -48,7 +55,22 @@ const StoreDetails = () => {
         { title: "50% Off First Month", description: "New members get 50% off their first month", validUntil: "Dec 31, 2024" }
       ],
       coupons: [
-        { code: "WELLNESS50", description: "50% off first month membership" }
+        { 
+          id: "zen-1", 
+          code: "WELLNESS50", 
+          title: "EGP 100 Off First Month",
+          description: "50% off first month membership",
+          discount: "EGP 100 OFF",
+          expiresIn: "Expires in 16 days"
+        },
+        { 
+          id: "zen-2", 
+          code: "WELLNESS51", 
+          title: "Free Personal Training Session",
+          description: "Get a free personal training session with any membership",
+          discount: "FREE SESSION",
+          expiresIn: "Expires in 20 days"
+        }
       ],
       locations: [
         { name: "Main Branch", address: "123 Wellness Street, Zamalek, Cairo", phone: "+20 123 456 7890", isMain: true, lat: 30.0444, lng: 31.2357 }
@@ -83,7 +105,22 @@ const StoreDetails = () => {
         { title: "Spa Day Package", description: "Get 30% off full day spa package", validUntil: "Jan 15, 2025" }
       ],
       coupons: [
-        { code: "SPALUXE", description: "EGP 500 off luxury spa packages" }
+        { 
+          id: "spa-1", 
+          code: "SPALUXE", 
+          title: "EGP 100 Off Any 90-Min Massage",
+          description: "EGP 500 off luxury spa packages",
+          discount: "EGP 100 OFF",
+          expiresIn: "Expires in 16 days"
+        },
+        { 
+          id: "spa-2", 
+          code: "SPALUXE100", 
+          title: "Luxury Package Discount",
+          description: "EGP 500 off luxury spa packages",
+          discount: "EGP 500 OFF",
+          expiresIn: "Expires in 12 days"
+        }
       ],
       locations: [
         { name: "Serenity Marina", address: "Dubai Marina Walk, Dubai", phone: "+971-4-555-0222", isMain: true, lat: 25.0808, lng: 55.1395 },
@@ -168,6 +205,20 @@ const StoreDetails = () => {
 
   const scrollPrev = () => emblaApi?.scrollPrev();
   const scrollNext = () => emblaApi?.scrollNext();
+
+  const handleRedeem = (couponId: string) => {
+    const coupon = store?.coupons.find((c: any) => c.id === couponId);
+    if (coupon) {
+      setSelectedCouponForRedeem(coupon);
+      setRedeemDialogOpen(true);
+    }
+  };
+
+  const confirmRedeem = () => {
+    if (selectedCouponForRedeem) {
+      setRedeemedCoupons(prev => [...prev, selectedCouponForRedeem.id]);
+    }
+  };
 
   const handleReviewSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -339,17 +390,24 @@ const StoreDetails = () => {
             </TabsContent>
 
             <TabsContent value="coupons" className="mt-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {store.coupons.map((coupon: any, index: number) => (
-                  <Card key={index} className="p-6">
-                    <Badge variant="outline" className="font-mono text-lg px-4 py-2 mb-4">
-                      {coupon.code}
-                    </Badge>
-                    <p className="text-muted-foreground mb-4">{coupon.description}</p>
-                    <Button className="w-full">Copy Code</Button>
-                  </Card>
-                ))}
-              </div>
+              <Card className="overflow-hidden">
+                {store.coupons.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    No coupons available at this time
+                  </div>
+                ) : (
+                  <div>
+                    {store.coupons.map((coupon: any) => (
+                      <CouponItem
+                        key={coupon.id}
+                        {...coupon}
+                        isRedeemed={redeemedCoupons.includes(coupon.id)}
+                        onRedeem={handleRedeem}
+                      />
+                    ))}
+                  </div>
+                )}
+              </Card>
             </TabsContent>
 
             <TabsContent value="events" className="mt-6">
@@ -491,6 +549,13 @@ const StoreDetails = () => {
         </div>
       </main>
       <Footer />
+
+      <RedeemPinDialog
+        open={redeemDialogOpen}
+        onOpenChange={setRedeemDialogOpen}
+        couponCode={selectedCouponForRedeem?.code || ""}
+        onConfirm={confirmRedeem}
+      />
     </div>
   );
 };
