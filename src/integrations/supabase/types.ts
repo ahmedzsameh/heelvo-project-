@@ -172,6 +172,9 @@ export type Database = {
       }
       vendor_profiles: {
         Row: {
+          approval_status: string
+          approved_at: string | null
+          approved_by: string | null
           business_address: string
           business_category: string
           business_description: string | null
@@ -188,6 +191,9 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           business_address: string
           business_category: string
           business_description?: string | null
@@ -204,6 +210,9 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           business_address?: string
           business_category?: string
           business_description?: string | null
@@ -223,6 +232,9 @@ export type Database = {
       }
       writer_profiles: {
         Row: {
+          approval_status: string
+          approved_at: string | null
+          approved_by: string | null
           bio: string | null
           bio_arabic: string | null
           blog_website: string | null
@@ -238,6 +250,9 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           bio?: string | null
           bio_arabic?: string | null
           blog_website?: string | null
@@ -253,6 +268,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           bio?: string | null
           bio_arabic?: string | null
           blog_website?: string | null

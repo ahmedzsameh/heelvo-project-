@@ -3,10 +3,12 @@ import { supabase } from '@/integrations/supabase/client';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, Building2, PenTool, UserCheck } from 'lucide-react';
+import { Users, Building2, PenTool, UserCheck, Clock, CheckCircle, XCircle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState({
@@ -14,9 +16,13 @@ const AdminDashboard = () => {
     clients: 0,
     vendors: 0,
     writers: 0,
+    pendingApprovals: 0,
   });
   const [users, setUsers] = useState<any[]>([]);
+  const [pendingVendors, setPendingVendors] = useState<any[]>([]);
+  const [pendingWriters, setPendingWriters] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     loadDashboardData();
@@ -35,12 +41,36 @@ const AdminDashboard = () => {
       const vendors = roles?.filter(r => r.role === 'vendor').length || 0;
       const writers = roles?.filter(r => r.role === 'writer').length || 0;
 
+      // Fetch pending vendors
+      const { data: vendorsData, error: vendorsError } = await supabase
+        .from('vendor_profiles')
+        .select('*, profiles!inner(display_name)')
+        .eq('approval_status', 'pending')
+        .order('created_at', { ascending: false });
+
+      if (vendorsError) console.error('Error fetching vendors:', vendorsError);
+
+      // Fetch pending writers
+      const { data: writersData, error: writersError } = await supabase
+        .from('writer_profiles')
+        .select('*')
+        .eq('approval_status', 'pending')
+        .order('created_at', { ascending: false });
+
+      if (writersError) console.error('Error fetching writers:', writersError);
+
+      const pendingCount = (vendorsData?.length || 0) + (writersData?.length || 0);
+
       setStats({
         totalUsers: roles?.length || 0,
         clients,
         vendors,
         writers,
+        pendingApprovals: pendingCount,
       });
+
+      setPendingVendors(vendorsData || []);
+      setPendingWriters(writersData || []);
 
       // Fetch users with profiles
       const { data: profiles, error: profilesError } = await supabase
@@ -74,6 +104,41 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleApproval = async (profileId: string, profileType: 'vendor' | 'writer', status: 'approved' | 'rejected') => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const tableName = profileType === 'vendor' ? 'vendor_profiles' : 'writer_profiles';
+      
+      const { error } = await supabase
+        .from(tableName as any)
+        .update({
+          approval_status: status,
+          approved_by: user.id,
+          approved_at: new Date().toISOString(),
+        })
+        .eq('id', profileId);
+
+      if (error) throw error;
+
+      toast({
+        title: status === 'approved' ? 'Approved' : 'Rejected',
+        description: `${profileType === 'vendor' ? 'Vendor' : 'Writer'} registration has been ${status}.`,
+      });
+
+      // Reload data
+      loadDashboardData();
+    } catch (error) {
+      console.error('Error updating approval:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update approval status.',
+        variant: 'destructive',
+      });
+    }
+  };
+
   const getRoleBadgeColor = (role: string) => {
     switch (role) {
       case 'admin':
@@ -99,7 +164,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">Total Users</CardTitle>
@@ -107,6 +172,16 @@ const AdminDashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.totalUsers}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Pending Approvals</CardTitle>
+              <Clock className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.pendingApprovals}</div>
             </CardContent>
           </Card>
 
@@ -140,6 +215,123 @@ const AdminDashboard = () => {
             </CardContent>
           </Card>
         </div>
+
+        {/* Pending Approvals Section */}
+        {stats.pendingApprovals > 0 && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="h-5 w-5" />
+                Pending Approvals ({stats.pendingApprovals})
+              </CardTitle>
+              <CardDescription>Review and approve new vendor and writer registrations</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Tabs defaultValue="vendors">
+                <TabsList>
+                  <TabsTrigger value="vendors">Pending Vendors ({pendingVendors.length})</TabsTrigger>
+                  <TabsTrigger value="writers">Pending Writers ({pendingWriters.length})</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="vendors" className="mt-4">
+                  {pendingVendors.length === 0 ? (
+                    <p className="text-muted-foreground text-center py-8">No pending vendor approvals</p>
+                  ) : (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Business Name</TableHead>
+                          <TableHead>Contact Person</TableHead>
+                          <TableHead>Category</TableHead>
+                          <TableHead>Registered</TableHead>
+                          <TableHead>Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {pendingVendors.map((vendor) => (
+                          <TableRow key={vendor.id}>
+                            <TableCell className="font-medium">{vendor.business_name}</TableCell>
+                            <TableCell>{vendor.contact_person_name}</TableCell>
+                            <TableCell>{vendor.business_category}</TableCell>
+                            <TableCell>{new Date(vendor.created_at).toLocaleDateString()}</TableCell>
+                            <TableCell>
+                              <div className="flex gap-2">
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleApproval(vendor.id, 'vendor', 'approved')}
+                                  className="gap-1"
+                                >
+                                  <CheckCircle className="h-4 w-4" />
+                                  Approve
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() => handleApproval(vendor.id, 'vendor', 'rejected')}
+                                  className="gap-1"
+                                >
+                                  <XCircle className="h-4 w-4" />
+                                  Reject
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="writers" className="mt-4">
+                  {pendingWriters.length === 0 ? (
+                    <p className="text-muted-foreground text-center py-8">No pending writer approvals</p>
+                  ) : (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Name</TableHead>
+                          <TableHead>Specializations</TableHead>
+                          <TableHead>Registered</TableHead>
+                          <TableHead>Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {pendingWriters.map((writer) => (
+                          <TableRow key={writer.id}>
+                            <TableCell className="font-medium">{writer.full_name}</TableCell>
+                            <TableCell>{writer.specializations?.join(', ') || 'N/A'}</TableCell>
+                            <TableCell>{new Date(writer.created_at).toLocaleDateString()}</TableCell>
+                            <TableCell>
+                              <div className="flex gap-2">
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleApproval(writer.id, 'writer', 'approved')}
+                                  className="gap-1"
+                                >
+                                  <CheckCircle className="h-4 w-4" />
+                                  Approve
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() => handleApproval(writer.id, 'writer', 'rejected')}
+                                  className="gap-1"
+                                >
+                                  <XCircle className="h-4 w-4" />
+                                  Reject
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  )}
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Users Table */}
         <Card>

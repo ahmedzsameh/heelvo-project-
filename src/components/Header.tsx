@@ -10,7 +10,8 @@ import {
   Newspaper,
   User,
   Shield,
-  Building2
+  Building2,
+  PenTool
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -106,6 +107,14 @@ const Header = () => {
                   <Button variant="outline" size="sm" className="gap-2">
                     <Building2 className="h-4 w-4" />
                     <span className="hidden sm:inline">Vendor Panel</span>
+                  </Button>
+                </Link>
+              )}
+              {role === 'writer' && (
+                <Link to="/writer">
+                  <Button variant="outline" size="sm" className="gap-2">
+                    <PenTool className="h-4 w-4" />
+                    <span className="hidden sm:inline">Writer Dashboard</span>
                   </Button>
                 </Link>
               )}

@@ -20,6 +20,7 @@ import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
 import VendorPanel from "./pages/VendorPanel";
+import WriterPanel from "./pages/WriterPanel";
 import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 
@@ -57,8 +58,13 @@ const App = () => (
             </ProtectedRoute>
           } />
           <Route path="/vendor" element={
-            <ProtectedRoute allowedRoles={['vendor']}>
+            <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
               <VendorPanel />
+            </ProtectedRoute>
+          } />
+          <Route path="/writer" element={
+            <ProtectedRoute allowedRoles={['writer']} requireApproval={true}>
+              <WriterPanel />
             </ProtectedRoute>
           } />
           <Route path="*" element={<NotFound />} />

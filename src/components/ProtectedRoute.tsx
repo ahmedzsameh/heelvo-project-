@@ -2,8 +2,11 @@ import { ReactNode, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useUserRole } from '@/hooks/useUserRole';
+import { useApprovalStatus } from '@/hooks/useApprovalStatus';
 import type { Database } from '@/integrations/supabase/types';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Clock } from 'lucide-react';
+import Header from './Header';
+import Footer from './Footer';
 
 type AppRole = Database['public']['Enums']['app_role'];
 
@@ -11,15 +14,18 @@ interface ProtectedRouteProps {
   children: ReactNode;
   allowedRoles?: AppRole[];
   requireAuth?: boolean;
+  requireApproval?: boolean;
 }
 
 export const ProtectedRoute = ({ 
   children, 
   allowedRoles,
-  requireAuth = true 
+  requireAuth = true,
+  requireApproval = true
 }: ProtectedRouteProps) => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const { role, loading: roleLoading } = useUserRole();
+  const { approvalStatus, loading: approvalLoading } = useApprovalStatus();
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -37,7 +43,7 @@ export const ProtectedRoute = ({
   }, []);
 
   // Show loading state
-  if (isAuthenticated === null || roleLoading) {
+  if (isAuthenticated === null || roleLoading || approvalLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -62,6 +68,46 @@ export const ProtectedRoute = ({
           <a href="/" className="text-primary hover:underline">
             Return to Home
           </a>
+        </div>
+      );
+    }
+  }
+
+  // Check approval status for vendors and writers
+  if (requireApproval && (role === 'vendor' || role === 'writer')) {
+    if (approvalStatus === 'pending') {
+      return (
+        <div className="min-h-screen flex flex-col">
+          <Header />
+          <main className="flex-1 flex flex-col items-center justify-center p-4">
+            <Clock className="h-16 w-16 text-primary mb-4" />
+            <h1 className="text-4xl font-bold mb-2">Pending Approval</h1>
+            <p className="text-muted-foreground text-center max-w-md mb-6">
+              Your {role} account is currently under review. You'll be notified once an administrator approves your registration.
+            </p>
+            <a href="/" className="text-primary hover:underline">
+              Return to Home
+            </a>
+          </main>
+          <Footer />
+        </div>
+      );
+    }
+
+    if (approvalStatus === 'rejected') {
+      return (
+        <div className="min-h-screen flex flex-col">
+          <Header />
+          <main className="flex-1 flex flex-col items-center justify-center p-4">
+            <h1 className="text-4xl font-bold text-destructive mb-2">Registration Rejected</h1>
+            <p className="text-muted-foreground text-center max-w-md mb-6">
+              Unfortunately, your {role} registration was not approved. Please contact support for more information.
+            </p>
+            <a href="/" className="text-primary hover:underline">
+              Return to Home
+            </a>
+          </main>
+          <Footer />
         </div>
       );
     }
