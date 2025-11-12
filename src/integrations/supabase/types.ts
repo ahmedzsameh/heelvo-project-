@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      client_profiles: {
+        Row: {
+          additional_info: string | null
+          city: string | null
+          created_at: string | null
+          date_of_birth: string | null
+          full_name: string
+          how_heard_about: string | null
+          id: string
+          phone_number: string | null
+          updated_at: string | null
+          user_id: string
+          wellness_interests: string[] | null
+        }
+        Insert: {
+          additional_info?: string | null
+          city?: string | null
+          created_at?: string | null
+          date_of_birth?: string | null
+          full_name: string
+          how_heard_about?: string | null
+          id?: string
+          phone_number?: string | null
+          updated_at?: string | null
+          user_id: string
+          wellness_interests?: string[] | null
+        }
+        Update: {
+          additional_info?: string | null
+          city?: string | null
+          created_at?: string | null
+          date_of_birth?: string | null
+          full_name?: string
+          how_heard_about?: string | null
+          id?: string
+          phone_number?: string | null
+          updated_at?: string | null
+          user_id?: string
+          wellness_interests?: string[] | null
+        }
+        Relationships: []
+      }
       event_registrations: {
         Row: {
           event_id: string
@@ -107,15 +149,141 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vendor_profiles: {
+        Row: {
+          business_address: string
+          business_category: string
+          business_description: string | null
+          business_name: string
+          city: string
+          contact_email: string
+          contact_person_name: string
+          contact_phone: string
+          created_at: string | null
+          id: string
+          registration_number: string
+          updated_at: string | null
+          user_id: string
+          website: string | null
+        }
+        Insert: {
+          business_address: string
+          business_category: string
+          business_description?: string | null
+          business_name: string
+          city: string
+          contact_email: string
+          contact_person_name: string
+          contact_phone: string
+          created_at?: string | null
+          id?: string
+          registration_number: string
+          updated_at?: string | null
+          user_id: string
+          website?: string | null
+        }
+        Update: {
+          business_address?: string
+          business_category?: string
+          business_description?: string | null
+          business_name?: string
+          city?: string
+          contact_email?: string
+          contact_person_name?: string
+          contact_phone?: string
+          created_at?: string | null
+          id?: string
+          registration_number?: string
+          updated_at?: string | null
+          user_id?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      writer_profiles: {
+        Row: {
+          bio: string | null
+          bio_arabic: string | null
+          blog_website: string | null
+          created_at: string | null
+          full_name: string
+          full_name_arabic: string | null
+          id: string
+          instagram: string | null
+          linkedin: string | null
+          specializations: string[] | null
+          twitter: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          bio?: string | null
+          bio_arabic?: string | null
+          blog_website?: string | null
+          created_at?: string | null
+          full_name: string
+          full_name_arabic?: string | null
+          id?: string
+          instagram?: string | null
+          linkedin?: string | null
+          specializations?: string[] | null
+          twitter?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          bio?: string | null
+          bio_arabic?: string | null
+          blog_website?: string | null
+          created_at?: string | null
+          full_name?: string
+          full_name_arabic?: string | null
+          id?: string
+          instagram?: string | null
+          linkedin?: string | null
+          specializations?: string[] | null
+          twitter?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "client" | "vendor" | "writer" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -242,6 +410,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["client", "vendor", "writer", "admin"],
+    },
   },
 } as const
