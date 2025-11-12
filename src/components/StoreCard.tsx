@@ -9,11 +9,12 @@ interface StoreCardProps {
   rating: number;
   image: string;
   isPremium?: boolean;
+  onClick?: () => void;
 }
 
-const StoreCard = ({ name, category, location, rating, image, isPremium }: StoreCardProps) => {
+const StoreCard = ({ name, category, location, rating, image, isPremium, onClick }: StoreCardProps) => {
   return (
-    <Card className="group overflow-hidden cursor-pointer transition-all hover:shadow-xl">
+    <Card className="group overflow-hidden cursor-pointer transition-all hover:shadow-xl" onClick={onClick}>
       <div className="relative h-48 overflow-hidden">
         <img 
           src={image} 

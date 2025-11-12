@@ -1,11 +1,15 @@
+import { useNavigate } from "react-router-dom";
 import StoreCard from "./StoreCard";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
 const FeaturedStores = () => {
+  const navigate = useNavigate();
+  
   const stores = [
     {
       name: "Zen Fitness Studio",
+      slug: "zen-fitness-studio",
       category: "Fitness",
       location: "Cairo, Egypt",
       rating: 4.8,
@@ -14,6 +18,7 @@ const FeaturedStores = () => {
     },
     {
       name: "Serenity Spa",
+      slug: "serenity-spa",
       category: "Spa & Beauty",
       location: "Alexandria, Egypt",
       rating: 4.9,
@@ -22,6 +27,7 @@ const FeaturedStores = () => {
     },
     {
       name: "Organic Harvest",
+      slug: "organic-harvest",
       category: "Organic Food",
       location: "Giza, Egypt",
       rating: 4.7,
@@ -30,6 +36,7 @@ const FeaturedStores = () => {
     },
     {
       name: "HealthCare Plus",
+      slug: "healthcare-plus",
       category: "Healthcare",
       location: "Cairo, Egypt",
       rating: 4.6,
@@ -53,7 +60,11 @@ const FeaturedStores = () => {
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {stores.map((store) => (
-            <StoreCard key={store.name} {...store} />
+            <StoreCard 
+              key={store.name} 
+              {...store} 
+              onClick={() => navigate(`/stores/${store.slug}`)}
+            />
           ))}
         </div>
       </div>

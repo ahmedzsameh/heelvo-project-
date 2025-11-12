@@ -1,15 +1,22 @@
+import { useNavigate } from "react-router-dom";
 import { Activity, Sparkles, Leaf, Heart } from "lucide-react";
 import CategoryCard from "./CategoryCard";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
 const QuickCategories = () => {
+  const navigate = useNavigate();
+  
   const categories = [
     { icon: Activity, title: "Fitness", color: "hsl(160, 70%, 45%)" },
     { icon: Sparkles, title: "Spa & Beauty", color: "hsl(270, 60%, 60%)" },
     { icon: Leaf, title: "Organic Food", color: "hsl(160, 70%, 45%)" },
     { icon: Heart, title: "Healthcare", color: "hsl(200, 70%, 50%)" },
   ];
+
+  const handleCategoryClick = (category: string) => {
+    navigate(`/stores?category=${encodeURIComponent(category)}`);
+  };
 
   return (
     <section className="py-16 bg-muted/30">
@@ -21,7 +28,11 @@ const QuickCategories = () => {
         
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           {categories.map((category) => (
-            <CategoryCard key={category.title} {...category} />
+            <CategoryCard 
+              key={category.title} 
+              {...category} 
+              onClick={() => handleCategoryClick(category.title)}
+            />
           ))}
         </div>
         

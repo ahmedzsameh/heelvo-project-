@@ -1,3 +1,5 @@
+import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import StoreCard from "@/components/StoreCard";
@@ -5,9 +7,15 @@ import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 
 const Stores = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const [filteredStores, setFilteredStores] = useState<any[]>([]);
+  
   const stores = [
     {
       name: "Zen Fitness Studio",
+      slug: "zen-fitness-studio",
       category: "Fitness",
       location: "Cairo, Egypt",
       rating: 4.8,
@@ -16,6 +24,7 @@ const Stores = () => {
     },
     {
       name: "Serenity Spa",
+      slug: "serenity-spa",
       category: "Spa & Beauty",
       location: "Alexandria, Egypt",
       rating: 4.9,
@@ -24,6 +33,7 @@ const Stores = () => {
     },
     {
       name: "Organic Harvest",
+      slug: "organic-harvest",
       category: "Organic Food",
       location: "Giza, Egypt",
       rating: 4.7,
@@ -32,6 +42,7 @@ const Stores = () => {
     },
     {
       name: "HealthCare Plus",
+      slug: "healthcare-plus",
       category: "Healthcare",
       location: "Cairo, Egypt",
       rating: 4.6,
@@ -40,6 +51,7 @@ const Stores = () => {
     },
     {
       name: "Power Gym",
+      slug: "power-gym",
       category: "Fitness",
       location: "Giza, Egypt",
       rating: 4.5,
@@ -48,6 +60,7 @@ const Stores = () => {
     },
     {
       name: "Natural Beauty",
+      slug: "natural-beauty",
       category: "Spa & Beauty",
       location: "Cairo, Egypt",
       rating: 4.7,
@@ -55,6 +68,42 @@ const Stores = () => {
       isPremium: true
     }
   ];
+
+  useEffect(() => {
+    const categoryFilter = searchParams.get("category");
+    const searchFilter = searchParams.get("search");
+    
+    let filtered = stores;
+    
+    if (categoryFilter) {
+      filtered = filtered.filter(store => 
+        store.category.toLowerCase() === categoryFilter.toLowerCase()
+      );
+    }
+    
+    if (searchFilter) {
+      const query = searchFilter.toLowerCase();
+      filtered = filtered.filter(store => 
+        store.name.toLowerCase().includes(query) ||
+        store.category.toLowerCase().includes(query) ||
+        store.location.toLowerCase().includes(query)
+      );
+      setSearchQuery(searchFilter);
+    }
+    
+    setFilteredStores(filtered);
+  }, [searchParams]);
+
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+    if (query.trim()) {
+      const params = new URLSearchParams(searchParams);
+      params.set("search", query);
+      navigate(`/stores?${params.toString()}`);
+    } else {
+      navigate("/stores");
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -73,6 +122,8 @@ const Stores = () => {
                 <Input
                   placeholder="Search stores..."
                   className="pl-10 h-12 bg-background"
+                  value={searchQuery}
+                  onChange={(e) => handleSearch(e.target.value)}
                 />
               </div>
             </div>
@@ -80,11 +131,21 @@ const Stores = () => {
         </div>
         
         <div className="container mx-auto px-4 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {stores.map((store) => (
-              <StoreCard key={store.name} {...store} />
-            ))}
-          </div>
+          {filteredStores.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-lg text-muted-foreground">No stores found matching your criteria.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredStores.map((store) => (
+                <StoreCard 
+                  key={store.name} 
+                  {...store} 
+                  onClick={() => navigate(`/stores/${store.slug}`)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </main>
       <Footer />
