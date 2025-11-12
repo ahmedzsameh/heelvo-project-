@@ -83,6 +83,11 @@ const handler = async (req: Request): Promise<Response> => {
     const actionUrl = new URL(linkData.properties.action_link);
     const magicToken = actionUrl.searchParams.get('token');
     const tokenHash = actionUrl.searchParams.get('token_hash');
+    console.log('Magic link params present:', {
+      has_token: !!magicToken,
+      has_token_hash: !!tokenHash,
+      type: actionUrl.searchParams.get('type')
+    });
 
     if (!magicToken && !tokenHash) {
       console.error('No token found in action link');
