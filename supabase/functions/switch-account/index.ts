@@ -79,34 +79,71 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error('Failed to generate magic link');
     }
 
-    // Extract the hashed token from the action link
-    const actionUrl = new URL(linkData.properties.action_link);
-    const magicToken = actionUrl.searchParams.get('token');
-    const tokenHash = actionUrl.searchParams.get('token_hash');
-    console.log('Magic link params present:', {
-      has_token: !!magicToken,
-      has_token_hash: !!tokenHash,
-      type: actionUrl.searchParams.get('type')
+    // Prepare tokens from generateLink properties (server-side usage)
+    const props = (linkData as any).properties || {};
+    const hashedToken: string | null = props.hashed_token ?? null;
+    const emailOtp: string | null = props.email_otp ?? null;
+    const verificationType: string = props.verification_type ?? 'magiclink';
+
+    console.log('Magic link properties:', {
+      has_hashed_token: !!hashedToken,
+      has_email_otp: !!emailOtp,
+      verification_type: verificationType,
     });
 
-    if (!magicToken && !tokenHash) {
-      console.error('No token found in action link');
+    if (!hashedToken && !emailOtp) {
       throw new Error('Failed to extract token from magic link');
     }
 
-    // Verify the OTP token to get a valid session
-    const { data: sessionData, error: verifyError } = await supabaseAdmin.auth.verifyOtp({
-      type: 'magiclink',
-      token_hash: tokenHash || magicToken!,
-      email: targetUser.email!,
-    });
+    // Try multiple verification strategies to obtain a session
+    let sessionData: any | null = null;
 
-    if (verifyError || !sessionData.session) {
-      console.error('Failed to verify OTP:', verifyError);
+    // 1) token_hash + magiclink
+    if (!sessionData && hashedToken) {
+      const { data, error } = await supabaseAdmin.auth.verifyOtp({
+        type: 'magiclink',
+        token_hash: hashedToken,
+        email: targetUser.email!,
+      });
+      if (!error && data?.session) sessionData = data; else console.log('verifyOtp token_hash magiclink failed', error);
+    }
+
+    // 2) token_hash + email
+    if (!sessionData && hashedToken) {
+      const { data, error } = await supabaseAdmin.auth.verifyOtp({
+        type: 'email',
+        token_hash: hashedToken,
+        email: targetUser.email!,
+      });
+      if (!error && data?.session) sessionData = data; else console.log('verifyOtp token_hash email failed', error);
+    }
+
+    // 3) token (email_otp) + magiclink
+    if (!sessionData && emailOtp) {
+      const { data, error } = await supabaseAdmin.auth.verifyOtp({
+        type: 'magiclink',
+        token: emailOtp,
+        email: targetUser.email!,
+      } as any);
+      if (!error && data?.session) sessionData = data; else console.log('verifyOtp token magiclink failed', error);
+    }
+
+    // 4) token (email_otp) + email
+    if (!sessionData && emailOtp) {
+      const { data, error } = await supabaseAdmin.auth.verifyOtp({
+        type: 'email',
+        token: emailOtp,
+        email: targetUser.email!,
+      } as any);
+      if (!error && data?.session) sessionData = data; else console.log('verifyOtp token email failed', error);
+    }
+
+    if (!sessionData?.session) {
       throw new Error('Failed to create session from token');
     }
 
     console.log(`Successfully generated session for user ${targetUserId}`);
+
 
     const { access_token, refresh_token } = sessionData.session;
 
