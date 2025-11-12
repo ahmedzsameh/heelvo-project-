@@ -9,8 +9,11 @@ import StoreDetails from "./pages/StoreDetails";
 import Offers from "./pages/Offers";
 import Coupons from "./pages/Coupons";
 import Events from "./pages/Events";
+import EventDetails from "./pages/EventDetails";
 import Blog from "./pages/Blog";
+import BlogDetails from "./pages/BlogDetails";
 import News from "./pages/News";
+import NewsDetails from "./pages/NewsDetails";
 import Premium from "./pages/Premium";
 import Join from "./pages/Join";
 import NotFound from "./pages/NotFound";
@@ -30,8 +33,11 @@ const App = () => (
           <Route path="/offers" element={<Offers />} />
           <Route path="/coupons" element={<Coupons />} />
           <Route path="/events" element={<Events />} />
+          <Route path="/events/:eventId" element={<EventDetails />} />
           <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:blogId" element={<BlogDetails />} />
           <Route path="/news" element={<News />} />
+          <Route path="/news/:newsId" element={<NewsDetails />} />
           <Route path="/premium" element={<Premium />} />
           <Route path="/join" element={<Join />} />
           <Route path="*" element={<NotFound />} />
