@@ -35,22 +35,14 @@ const handler = async (req: Request): Promise<Response> => {
       }
     );
 
-    // Verify the requesting user is an admin
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      {
-        global: {
-          headers: {
-            Authorization: authHeader,
-          },
-        },
-      }
-    );
-
-    const { data: { user: requestingUser }, error: userError } = await supabaseClient.auth.getUser();
+    // Extract JWT token from Authorization header
+    const token = authHeader.replace('Bearer ', '');
+    
+    // Verify the requesting user using admin client
+    const { data: { user: requestingUser }, error: userError } = await supabaseAdmin.auth.getUser(token);
     
     if (userError || !requestingUser) {
+      console.error('Auth verification failed:', userError);
       throw new Error('Invalid authentication');
     }
 
