@@ -6,12 +6,19 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MapPin, Star, Phone, Mail, Heart, User } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { MapPin, Star, Phone, Mail, Heart, ChevronLeft, ChevronRight } from "lucide-react";
+import { Rating } from 'react-simple-star-rating';
+import useEmblaCarousel from 'embla-carousel-react';
 
 const StoreDetails = () => {
   const { storeName } = useParams();
   const navigate = useNavigate();
   const [isFavorite, setIsFavorite] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [review, setReview] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState(0);
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
   
   // Mock store data
   const stores: Record<string, any> = {
@@ -24,6 +31,11 @@ const StoreDetails = () => {
       reviews: 124,
       coverImage: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&auto=format&fit=crop",
       logo: "https://images.unsplash.com/photo-1599058917212-d750089bc07e?w=200&auto=format&fit=crop",
+      gallery: [
+        "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1571902943202-507ec2618e8b?w=800&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=800&auto=format&fit=crop"
+      ],
       isPremium: true,
       phone: "+20 123 456 7890",
       email: "info@zenfitness.com",
@@ -39,7 +51,10 @@ const StoreDetails = () => {
         { code: "WELLNESS50", description: "50% off first month membership" }
       ],
       locations: [
-        { name: "Main Branch", address: "123 Wellness Street, Zamalek, Cairo", phone: "+20 123 456 7890", isMain: true }
+        { name: "Main Branch", address: "123 Wellness Street, Zamalek, Cairo", phone: "+20 123 456 7890", isMain: true, lat: 30.0444, lng: 31.2357 }
+      ],
+      articles: [
+        { title: "Benefits of Personal Training", excerpt: "Discover how personal training can transform your fitness journey..." }
       ]
     },
     "serenity-spa": {
@@ -51,6 +66,11 @@ const StoreDetails = () => {
       reviews: 189,
       coverImage: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=1200&auto=format&fit=crop",
       logo: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=200&auto=format&fit=crop",
+      gallery: [
+        "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&auto=format&fit=crop"
+      ],
       isPremium: true,
       phone: "+971-4-555-0222",
       email: "guests@serenity.com",
@@ -66,8 +86,12 @@ const StoreDetails = () => {
         { code: "SPALUXE", description: "EGP 500 off luxury spa packages" }
       ],
       locations: [
-        { name: "Serenity Marina", address: "Dubai Marina Walk, Dubai", phone: "+971-4-555-0222", isMain: true },
-        { name: "Serenity Downtown", address: "Downtown Dubai", phone: "+971-4-555-0223", isMain: false }
+        { name: "Serenity Marina", address: "Dubai Marina Walk, Dubai", phone: "+971-4-555-0222", isMain: true, lat: 25.0808, lng: 55.1395 },
+        { name: "Serenity Downtown", address: "Downtown Dubai", phone: "+971-4-555-0223", isMain: false, lat: 25.1972, lng: 55.2744 },
+        { name: "location 3", address: "as, sa", phone: "", isMain: false, lat: 25.0, lng: 55.0 }
+      ],
+      articles: [
+        { title: "The Art of Relaxation", excerpt: "Learn ancient spa techniques for ultimate wellness..." }
       ]
     },
     "organic-harvest": {
@@ -79,6 +103,10 @@ const StoreDetails = () => {
       reviews: 156,
       coverImage: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1200&auto=format&fit=crop",
       logo: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop",
+      gallery: [
+        "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=800&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&auto=format&fit=crop"
+      ],
       isPremium: false,
       phone: "+20 345 678 9012",
       email: "hello@organicharvest.com",
@@ -94,7 +122,10 @@ const StoreDetails = () => {
         { code: "ORGANIC20", description: "20% off orders over EGP 200" }
       ],
       locations: [
-        { name: "Main Store", address: "789 Green Street, Dokki, Giza", phone: "+20 345 678 9012", isMain: true }
+        { name: "Main Store", address: "789 Green Street, Dokki, Giza", phone: "+20 345 678 9012", isMain: true, lat: 30.0444, lng: 31.2089 }
+      ],
+      articles: [
+        { title: "Organic Living Guide", excerpt: "Everything you need to know about switching to organic..." }
       ]
     },
     "healthcare-plus": {
@@ -106,6 +137,10 @@ const StoreDetails = () => {
       reviews: 87,
       coverImage: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1200&auto=format&fit=crop",
       logo: "https://images.unsplash.com/photo-1551601651-2a8555f1a136?w=200&auto=format&fit=crop",
+      gallery: [
+        "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop"
+      ],
       isPremium: false,
       phone: "+20 456 789 0123",
       email: "info@healthcareplus.com",
@@ -121,12 +156,26 @@ const StoreDetails = () => {
         { code: "HEALTH15", description: "15% off all consultations and treatments" }
       ],
       locations: [
-        { name: "Main Clinic", address: "321 Medical Center, Nasr City, Cairo", phone: "+20 456 789 0123", isMain: true }
+        { name: "Main Clinic", address: "321 Medical Center, Nasr City, Cairo", phone: "+20 456 789 0123", isMain: true, lat: 30.0626, lng: 31.3462 }
+      ],
+      articles: [
+        { title: "Preventive Healthcare Tips", excerpt: "Stay healthy with these evidence-based health practices..." }
       ]
     }
   };
 
   const store = stores[storeName || ""];
+
+  const scrollPrev = () => emblaApi?.scrollPrev();
+  const scrollNext = () => emblaApi?.scrollNext();
+
+  const handleReviewSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log({ rating, review });
+    // Here you would submit to your backend
+    setRating(0);
+    setReview("");
+  };
 
   if (!store) {
     return (
@@ -156,13 +205,40 @@ const StoreDetails = () => {
           />
         </div>
 
+        {/* Photo Gallery Slider */}
+        <div className="container mx-auto px-4 -mt-10 relative z-10 mb-8">
+          <div className="overflow-hidden rounded-lg" ref={emblaRef}>
+            <div className="flex">
+              {store.gallery.map((image: string, index: number) => (
+                <div key={index} className="flex-[0_0_100%] min-w-0 md:flex-[0_0_50%] lg:flex-[0_0_33.33%] px-2">
+                  <div className="h-48 rounded-lg overflow-hidden bg-background">
+                    <img 
+                      src={image} 
+                      alt={`${store.name} ${index + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="flex justify-center gap-2 mt-4">
+            <Button variant="outline" size="icon" onClick={scrollPrev}>
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" onClick={scrollNext}>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+
         {/* Store Info Card */}
         <div className="container mx-auto px-4">
-          <Card className="relative -mt-20 mb-8 p-6 bg-background">
+          <Card className="relative mb-8 p-6 bg-background">
             <div className="flex items-start gap-6">
               {/* Logo */}
-              <div className="relative -mt-16">
-                <div className="h-32 w-32 rounded-full border-4 border-background overflow-hidden bg-white">
+              <div className="relative">
+                <div className="h-24 w-24 rounded-full border-4 border-background overflow-hidden bg-white">
                   <img 
                     src={store.logo} 
                     alt={`${store.name} logo`}
@@ -225,6 +301,9 @@ const StoreDetails = () => {
               <TabsTrigger value="events" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary">
                 Events
               </TabsTrigger>
+              <TabsTrigger value="articles" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary">
+                Articles
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="menu" className="mt-6">
@@ -278,29 +357,70 @@ const StoreDetails = () => {
                 <p className="text-muted-foreground">No upcoming events at this time.</p>
               </div>
             </TabsContent>
+
+            <TabsContent value="articles" className="mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {store.articles.map((article: any, index: number) => (
+                  <Card key={index} className="p-6 cursor-pointer hover:shadow-lg transition-shadow">
+                    <h3 className="text-xl font-semibold mb-2">{article.title}</h3>
+                    <p className="text-muted-foreground">{article.excerpt}</p>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
           </Tabs>
 
           {/* Location Section */}
           <div className="grid lg:grid-cols-2 gap-8 mb-12">
             <Card className="p-6">
-              <h2 className="text-2xl font-bold mb-4">Location Map</h2>
-              <div className="aspect-video bg-muted rounded-lg flex items-center justify-center mb-4">
-                <MapPin className="h-12 w-12 text-muted-foreground" />
+              <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                <MapPin className="h-6 w-6" />
+                Location Map
+              </h2>
+              <div className="aspect-video bg-muted rounded-lg flex flex-col items-center justify-center mb-4 relative overflow-hidden">
+                {/* Placeholder Map - Replace with actual map implementation */}
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-100 to-green-100" />
+                {store.locations.map((location: any, idx: number) => (
+                  <div
+                    key={idx}
+                    className={`absolute ${idx === 0 ? 'top-1/2 left-1/2' : idx === 1 ? 'top-1/3 left-2/3' : 'top-2/3 left-1/3'} transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-transform hover:scale-110`}
+                    onClick={() => setSelectedLocation(idx)}
+                  >
+                    <div className={`h-8 w-8 rounded-full ${selectedLocation === idx ? 'bg-primary' : 'bg-red-500'} flex items-center justify-center shadow-lg`}>
+                      <MapPin className="h-5 w-5 text-white" />
+                    </div>
+                    {selectedLocation === idx && (
+                      <div className="absolute top-10 left-1/2 transform -translate-x-1/2 bg-white p-2 rounded shadow-lg whitespace-nowrap text-xs">
+                        {location.name}
+                      </div>
+                    )}
+                  </div>
+                ))}
+                <div className="absolute bottom-2 right-2 text-xs text-muted-foreground bg-white/80 px-2 py-1 rounded">
+                  Click pins for details
+                </div>
               </div>
               <div className="flex items-start gap-2">
                 <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
                 <div>
-                  <p className="font-medium">{store.address}</p>
-                  <p className="text-sm text-muted-foreground">{store.location}</p>
+                  <p className="font-medium">{store.locations[selectedLocation].name}</p>
+                  <p className="text-sm text-muted-foreground">{store.locations[selectedLocation].address}</p>
                 </div>
               </div>
             </Card>
 
             <Card className="p-6">
-              <h2 className="text-2xl font-bold mb-4">Our Locations</h2>
+              <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                <MapPin className="h-6 w-6" />
+                Our Locations
+              </h2>
               <div className="space-y-4">
                 {store.locations.map((location: any, index: number) => (
-                  <div key={index} className="border-b border-border pb-4 last:border-0 last:pb-0">
+                  <div 
+                    key={index} 
+                    className={`border border-border rounded-lg p-4 cursor-pointer transition-colors ${selectedLocation === index ? 'bg-primary/5 border-primary' : 'hover:bg-muted/50'}`}
+                    onClick={() => setSelectedLocation(index)}
+                  >
                     <div className="flex items-start justify-between mb-2">
                       <h3 className="font-semibold">{location.name}</h3>
                       {location.isMain && (
@@ -308,9 +428,11 @@ const StoreDetails = () => {
                       )}
                     </div>
                     <p className="text-sm text-muted-foreground mb-1">{location.address}</p>
-                    <a href={`tel:${location.phone}`} className="text-sm text-primary hover:underline">
-                      {location.phone}
-                    </a>
+                    {location.phone && (
+                      <a href={`tel:${location.phone}`} className="text-sm text-primary hover:underline">
+                        {location.phone}
+                      </a>
+                    )}
                   </div>
                 ))}
               </div>
@@ -319,12 +441,51 @@ const StoreDetails = () => {
 
           {/* Reviews Section */}
           <Card className="p-6 mb-12">
-            <h2 className="text-2xl font-bold mb-4">Customer Reviews</h2>
-            <div className="text-center py-12">
-              <User className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-              <h3 className="text-xl font-semibold mb-2">No Reviews Yet</h3>
-              <p className="text-muted-foreground mb-4">Be the first one to share your experience!</p>
-              <Button>Write a Review</Button>
+            <h2 className="text-2xl font-bold mb-6">Customer Reviews</h2>
+            
+            {/* Write a Review Form */}
+            <div className="mb-8 pb-8 border-b border-border">
+              <h3 className="text-lg font-semibold mb-4">Write a Review</h3>
+              <form onSubmit={handleReviewSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">Your Rating</label>
+                  <Rating
+                    onClick={setRating}
+                    initialValue={rating}
+                    size={30}
+                    transition
+                    fillColor="#16a34a"
+                    emptyColor="#e5e7eb"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-2">Your Comment</label>
+                  <Textarea
+                    placeholder="Share your experience..."
+                    value={review}
+                    onChange={(e) => setReview(e.target.value)}
+                    rows={4}
+                    className="resize-none"
+                  />
+                </div>
+                
+                <Button type="submit" disabled={!rating || !review.trim()}>
+                  Submit Review
+                </Button>
+              </form>
+            </div>
+
+            {/* Reviews List */}
+            <div>
+              <h3 className="text-lg font-semibold mb-4">Customer Reviews (0)</h3>
+              <div className="text-center py-12">
+                <div className="h-12 w-12 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
+                  <Star className="h-6 w-6 text-muted-foreground" />
+                </div>
+                <h4 className="text-xl font-semibold mb-2">No Reviews Yet</h4>
+                <p className="text-muted-foreground">Be the first one to share your experience!</p>
+              </div>
             </div>
           </Card>
         </div>
