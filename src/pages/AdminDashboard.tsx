@@ -41,6 +41,22 @@ const AdminDashboard = () => {
 
   const loadDashboardData = async () => {
     try {
+      // Check if current user is admin
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        console.log('No user found');
+        setLoading(false);
+        return;
+      }
+
+      const { data: roleData } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+        .single();
+
+      console.log('Current user role:', roleData?.role);
+
       // Fetch user roles count
       const { data: roles, error: rolesError } = await supabase
         .from('user_roles')
@@ -55,11 +71,13 @@ const AdminDashboard = () => {
       // Fetch pending vendors
       const { data: vendorsData, error: vendorsError } = await supabase
         .from('vendor_profiles')
-        .select('*, profiles!inner(display_name)')
+        .select('*')
         .eq('approval_status', 'pending')
         .order('created_at', { ascending: false });
 
-      if (vendorsError) console.error('Error fetching vendors:', vendorsError);
+      if (vendorsError) {
+        console.error('Error fetching vendors:', vendorsError);
+      }
 
       // Fetch pending writers
       const { data: writersData, error: writersError } = await supabase
@@ -68,7 +86,12 @@ const AdminDashboard = () => {
         .eq('approval_status', 'pending')
         .order('created_at', { ascending: false });
 
-      if (writersError) console.error('Error fetching writers:', writersError);
+      if (writersError) {
+        console.error('Error fetching writers:', writersError);
+      }
+
+      console.log('Pending vendors:', vendorsData);
+      console.log('Pending writers:', writersData);
 
       const pendingCount = (vendorsData?.length || 0) + (writersData?.length || 0);
 
