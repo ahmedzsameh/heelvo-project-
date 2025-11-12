@@ -76,6 +76,11 @@ export const ProtectedRoute = ({
   // Check approval status for vendors and writers
   if (requireApproval && (role === 'vendor' || role === 'writer')) {
     if (approvalStatus === 'pending') {
+      const handleSignOut = async () => {
+        await supabase.auth.signOut();
+        window.location.href = '/';
+      };
+
       return (
         <div className="min-h-screen flex flex-col">
           <Header />
@@ -85,9 +90,17 @@ export const ProtectedRoute = ({
             <p className="text-muted-foreground text-center max-w-md mb-6">
               Your {role} account is currently under review. You'll be notified once an administrator approves your registration.
             </p>
-            <a href="/" className="text-primary hover:underline">
-              Return to Home
-            </a>
+            <div className="flex gap-4">
+              <a href="/" className="text-primary hover:underline">
+                Return to Home
+              </a>
+              <button 
+                onClick={handleSignOut}
+                className="text-destructive hover:underline"
+              >
+                Sign Out
+              </button>
+            </div>
           </main>
           <Footer />
         </div>
@@ -95,6 +108,11 @@ export const ProtectedRoute = ({
     }
 
     if (approvalStatus === 'rejected') {
+      const handleSignOut = async () => {
+        await supabase.auth.signOut();
+        window.location.href = '/';
+      };
+
       return (
         <div className="min-h-screen flex flex-col">
           <Header />
@@ -103,9 +121,17 @@ export const ProtectedRoute = ({
             <p className="text-muted-foreground text-center max-w-md mb-6">
               Unfortunately, your {role} registration was not approved. Please contact support for more information.
             </p>
-            <a href="/" className="text-primary hover:underline">
-              Return to Home
-            </a>
+            <div className="flex gap-4">
+              <a href="/" className="text-primary hover:underline">
+                Return to Home
+              </a>
+              <button 
+                onClick={handleSignOut}
+                className="text-destructive hover:underline"
+              >
+                Sign Out
+              </button>
+            </div>
           </main>
           <Footer />
         </div>
