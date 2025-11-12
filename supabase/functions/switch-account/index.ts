@@ -68,35 +68,49 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error('Target user not found');
     }
 
-    // Generate a new session for the target user
-    // Note: This uses admin privileges to create a session without password
-    const { data: sessionData, error: sessionError } = await supabaseAdmin.auth.admin.generateLink({
+    // Generate a magic link token for the target user
+    const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
       type: 'magiclink',
       email: targetUser.email!,
     });
 
-    if (sessionError || !sessionData) {
-      throw new Error('Failed to generate session');
+    if (linkError || !linkData) {
+      console.error('Failed to generate magic link:', linkError);
+      throw new Error('Failed to generate magic link');
+    }
+
+    // Extract the hashed token from the action link
+    const actionUrl = new URL(linkData.properties.action_link);
+    const magicToken = actionUrl.searchParams.get('token');
+    const tokenHash = actionUrl.searchParams.get('token_hash');
+
+    if (!magicToken && !tokenHash) {
+      console.error('No token found in action link');
+      throw new Error('Failed to extract token from magic link');
+    }
+
+    // Verify the OTP token to get a valid session
+    const { data: sessionData, error: verifyError } = await supabaseAdmin.auth.verifyOtp({
+      type: 'magiclink',
+      token_hash: tokenHash || magicToken!,
+      email: targetUser.email!,
+    });
+
+    if (verifyError || !sessionData.session) {
+      console.error('Failed to verify OTP:', verifyError);
+      throw new Error('Failed to create session from token');
     }
 
     console.log(`Successfully generated session for user ${targetUserId}`);
 
-    // Extract the session tokens from the generated link
-    // The link contains access_token and refresh_token as query parameters
-    const url = new URL(sessionData.properties.action_link);
-    const accessToken = url.searchParams.get('access_token');
-    const refreshToken = url.searchParams.get('refresh_token');
-
-    if (!accessToken || !refreshToken) {
-      throw new Error('Failed to extract session tokens');
-    }
+    const { access_token, refresh_token } = sessionData.session;
 
     return new Response(
       JSON.stringify({
         success: true,
         sessionToken: {
-          access_token: accessToken,
-          refresh_token: refreshToken,
+          access_token,
+          refresh_token,
         },
         targetUser: {
           id: targetUser.id,
