@@ -104,27 +104,31 @@ const AdminDashboard = () => {
     }
   };
 
-  const handleApproval = async (profileId: string, profileType: 'vendor' | 'writer', status: 'approved' | 'rejected') => {
+  const handleApproval = async (
+    profileId: string, 
+    profileType: 'vendor' | 'writer', 
+    status: 'approved' | 'rejected',
+    profileData: any
+  ) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      const tableName = profileType === 'vendor' ? 'vendor_profiles' : 'writer_profiles';
-      
-      const { error } = await supabase
-        .from(tableName as any)
-        .update({
-          approval_status: status,
-          approved_by: user.id,
-          approved_at: new Date().toISOString(),
-        })
-        .eq('id', profileId);
+      // Call edge function to handle approval and email
+      const { data, error } = await supabase.functions.invoke('approve-registration', {
+        body: {
+          profileId,
+          profileType,
+          status,
+          adminId: user.id,
+        },
+      });
 
       if (error) throw error;
 
       toast({
         title: status === 'approved' ? 'Approved' : 'Rejected',
-        description: `${profileType === 'vendor' ? 'Vendor' : 'Writer'} registration has been ${status}.`,
+        description: `${profileType === 'vendor' ? 'Vendor' : 'Writer'} registration has been ${status}. Email notification sent.`,
       });
 
       // Reload data
@@ -258,7 +262,7 @@ const AdminDashboard = () => {
                               <div className="flex gap-2">
                                 <Button
                                   size="sm"
-                                  onClick={() => handleApproval(vendor.id, 'vendor', 'approved')}
+                                  onClick={() => handleApproval(vendor.id, 'vendor', 'approved', vendor)}
                                   className="gap-1"
                                 >
                                   <CheckCircle className="h-4 w-4" />
@@ -267,7 +271,7 @@ const AdminDashboard = () => {
                                 <Button
                                   size="sm"
                                   variant="destructive"
-                                  onClick={() => handleApproval(vendor.id, 'vendor', 'rejected')}
+                                  onClick={() => handleApproval(vendor.id, 'vendor', 'rejected', vendor)}
                                   className="gap-1"
                                 >
                                   <XCircle className="h-4 w-4" />
@@ -305,7 +309,7 @@ const AdminDashboard = () => {
                               <div className="flex gap-2">
                                 <Button
                                   size="sm"
-                                  onClick={() => handleApproval(writer.id, 'writer', 'approved')}
+                                  onClick={() => handleApproval(writer.id, 'writer', 'approved', writer)}
                                   className="gap-1"
                                 >
                                   <CheckCircle className="h-4 w-4" />
@@ -314,7 +318,7 @@ const AdminDashboard = () => {
                                 <Button
                                   size="sm"
                                   variant="destructive"
-                                  onClick={() => handleApproval(writer.id, 'writer', 'rejected')}
+                                  onClick={() => handleApproval(writer.id, 'writer', 'rejected', writer)}
                                   className="gap-1"
                                 >
                                   <XCircle className="h-4 w-4" />
