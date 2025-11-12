@@ -3,12 +3,17 @@ import { supabase } from '@/integrations/supabase/client';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, Building2, PenTool, UserCheck, Clock, CheckCircle, XCircle } from 'lucide-react';
+import { Users, Building2, PenTool, UserCheck, Clock, CheckCircle, XCircle, UserCog } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { Database } from '@/integrations/supabase/types';
+
+type AppRole = Database['public']['Enums']['app_role'];
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState({
@@ -22,6 +27,9 @@ const AdminDashboard = () => {
   const [pendingVendors, setPendingVendors] = useState<any[]>([]);
   const [pendingWriters, setPendingWriters] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [roleDialogOpen, setRoleDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [selectedNewRole, setSelectedNewRole] = useState<AppRole | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -155,6 +163,62 @@ const AdminDashboard = () => {
         return 'bg-primary';
       default:
         return 'bg-muted';
+    }
+  };
+
+  const handleOpenRoleDialog = (user: any) => {
+    setSelectedUser(user);
+    setSelectedNewRole(user.role !== 'N/A' ? user.role : null);
+    setRoleDialogOpen(true);
+  };
+
+  const handleAssignRole = async () => {
+    if (!selectedUser || !selectedNewRole) return;
+
+    try {
+      const { data: { user: currentUser } } = await supabase.auth.getUser();
+      if (!currentUser) return;
+
+      // Check if user already has a role
+      const { data: existingRole } = await supabase
+        .from('user_roles')
+        .select('*')
+        .eq('user_id', selectedUser.id)
+        .single();
+
+      if (existingRole) {
+        // Update existing role
+        const { error } = await supabase
+          .from('user_roles')
+          .update({ role: selectedNewRole })
+          .eq('user_id', selectedUser.id);
+
+        if (error) throw error;
+      } else {
+        // Insert new role
+        const { error } = await supabase
+          .from('user_roles')
+          .insert({ user_id: selectedUser.id, role: selectedNewRole });
+
+        if (error) throw error;
+      }
+
+      toast({
+        title: 'Success',
+        description: `Role ${existingRole ? 'updated' : 'assigned'} successfully`,
+      });
+
+      setRoleDialogOpen(false);
+      setSelectedUser(null);
+      setSelectedNewRole(null);
+      loadDashboardData();
+    } catch (error) {
+      console.error('Error managing role:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to manage user role',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -359,6 +423,7 @@ const AdminDashboard = () => {
                       <TableHead>Name</TableHead>
                       <TableHead>Role</TableHead>
                       <TableHead>Joined</TableHead>
+                      <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -375,6 +440,17 @@ const AdminDashboard = () => {
                         <TableCell>
                           {new Date(user.created_at).toLocaleDateString()}
                         </TableCell>
+                        <TableCell>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleOpenRoleDialog(user)}
+                            className="gap-1"
+                          >
+                            <UserCog className="h-4 w-4" />
+                            {user.role === 'N/A' ? 'Assign Role' : 'Change Role'}
+                          </Button>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -388,6 +464,7 @@ const AdminDashboard = () => {
                       <TableRow>
                         <TableHead>Name</TableHead>
                         <TableHead>Joined</TableHead>
+                        <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -401,6 +478,17 @@ const AdminDashboard = () => {
                             <TableCell>
                               {new Date(user.created_at).toLocaleDateString()}
                             </TableCell>
+                            <TableCell>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleOpenRoleDialog(user)}
+                                className="gap-1"
+                              >
+                                <UserCog className="h-4 w-4" />
+                                Change Role
+                              </Button>
+                            </TableCell>
                           </TableRow>
                         ))}
                     </TableBody>
@@ -410,6 +498,76 @@ const AdminDashboard = () => {
             </Tabs>
           </CardContent>
         </Card>
+
+        {/* Role Assignment Dialog */}
+        <Dialog open={roleDialogOpen} onOpenChange={setRoleDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {selectedUser?.role === 'N/A' ? 'Assign Role' : 'Change User Role'}
+              </DialogTitle>
+              <DialogDescription>
+                {selectedUser?.role === 'N/A' 
+                  ? `Assign a role to ${selectedUser?.display_name || 'this user'}`
+                  : `Change the role for ${selectedUser?.display_name || 'this user'}`
+                }
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="py-4">
+              <Select
+                value={selectedNewRole || undefined}
+                onValueChange={(value) => setSelectedNewRole(value as AppRole)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="client">Client</SelectItem>
+                  <SelectItem value="vendor">Vendor</SelectItem>
+                  <SelectItem value="writer">Writer</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
+                </SelectContent>
+              </Select>
+              
+              {selectedNewRole && selectedUser?.role !== 'N/A' && (
+                <div className="mt-4 p-3 bg-muted rounded-lg">
+                  <p className="text-sm">
+                    <span className="font-semibold">Current Role:</span>{' '}
+                    <Badge className={getRoleBadgeColor(selectedUser.role)}>
+                      {selectedUser.role}
+                    </Badge>
+                  </p>
+                  <p className="text-sm mt-2">
+                    <span className="font-semibold">New Role:</span>{' '}
+                    <Badge className={getRoleBadgeColor(selectedNewRole)}>
+                      {selectedNewRole}
+                    </Badge>
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setRoleDialogOpen(false);
+                  setSelectedUser(null);
+                  setSelectedNewRole(null);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleAssignRole}
+                disabled={!selectedNewRole}
+              >
+                {selectedUser?.role === 'N/A' ? 'Assign Role' : 'Update Role'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </main>
       <Footer />
     </div>
