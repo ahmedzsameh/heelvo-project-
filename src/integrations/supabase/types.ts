@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      blog_posts: {
+        Row: {
+          author_id: string
+          author_type: string
+          category: string
+          content: string
+          created_at: string | null
+          excerpt: string | null
+          featured_image_url: string | null
+          id: string
+          published_at: string | null
+          slug: string
+          status: string
+          tags: string[] | null
+          title: string
+          updated_at: string | null
+          view_count: number | null
+        }
+        Insert: {
+          author_id: string
+          author_type: string
+          category: string
+          content: string
+          created_at?: string | null
+          excerpt?: string | null
+          featured_image_url?: string | null
+          id?: string
+          published_at?: string | null
+          slug: string
+          status?: string
+          tags?: string[] | null
+          title: string
+          updated_at?: string | null
+          view_count?: number | null
+        }
+        Update: {
+          author_id?: string
+          author_type?: string
+          category?: string
+          content?: string
+          created_at?: string | null
+          excerpt?: string | null
+          featured_image_url?: string | null
+          id?: string
+          published_at?: string | null
+          slug?: string
+          status?: string
+          tags?: string[] | null
+          title?: string
+          updated_at?: string | null
+          view_count?: number | null
+        }
+        Relationships: []
+      }
       client_profiles: {
         Row: {
           additional_info: string | null
@@ -55,6 +109,109 @@ export type Database = {
           wellness_interests?: string[] | null
         }
         Relationships: []
+      }
+      coupon_redemptions: {
+        Row: {
+          client_email: string | null
+          coupon_id: string
+          id: string
+          redeemed_at: string | null
+          user_id: string
+        }
+        Insert: {
+          client_email?: string | null
+          coupon_id: string
+          id?: string
+          redeemed_at?: string | null
+          user_id: string
+        }
+        Update: {
+          client_email?: string | null
+          coupon_id?: string
+          id?: string
+          redeemed_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coupon_redemptions_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coupons: {
+        Row: {
+          code: string
+          cover_image_url: string | null
+          created_at: string | null
+          description: string | null
+          description_arabic: string | null
+          discount_type: string
+          discount_value: number
+          id: string
+          is_active: boolean | null
+          minimum_purchase: number | null
+          quantity: number
+          title: string
+          title_arabic: string | null
+          updated_at: string | null
+          used_count: number | null
+          valid_from: string
+          valid_until: string
+          vendor_id: string
+        }
+        Insert: {
+          code: string
+          cover_image_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          description_arabic?: string | null
+          discount_type: string
+          discount_value: number
+          id?: string
+          is_active?: boolean | null
+          minimum_purchase?: number | null
+          quantity: number
+          title: string
+          title_arabic?: string | null
+          updated_at?: string | null
+          used_count?: number | null
+          valid_from: string
+          valid_until: string
+          vendor_id: string
+        }
+        Update: {
+          code?: string
+          cover_image_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          description_arabic?: string | null
+          discount_type?: string
+          discount_value?: number
+          id?: string
+          is_active?: boolean | null
+          minimum_purchase?: number | null
+          quantity?: number
+          title?: string
+          title_arabic?: string | null
+          updated_at?: string | null
+          used_count?: number | null
+          valid_from?: string
+          valid_until?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coupons_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendor_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       event_registrations: {
         Row: {
@@ -125,6 +282,77 @@ export type Database = {
         }
         Relationships: []
       }
+      offers: {
+        Row: {
+          applicable_service: string | null
+          brochure_url: string | null
+          created_at: string | null
+          description: string | null
+          description_arabic: string | null
+          discount_amount: number | null
+          discount_percentage: number | null
+          id: string
+          image_url: string | null
+          is_active: boolean | null
+          is_premium: boolean | null
+          offer_type: string
+          title: string
+          title_arabic: string | null
+          updated_at: string | null
+          valid_from: string
+          valid_until: string
+          vendor_id: string
+        }
+        Insert: {
+          applicable_service?: string | null
+          brochure_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          description_arabic?: string | null
+          discount_amount?: number | null
+          discount_percentage?: number | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          is_premium?: boolean | null
+          offer_type: string
+          title: string
+          title_arabic?: string | null
+          updated_at?: string | null
+          valid_from: string
+          valid_until: string
+          vendor_id: string
+        }
+        Update: {
+          applicable_service?: string | null
+          brochure_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          description_arabic?: string | null
+          discount_amount?: number | null
+          discount_percentage?: number | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          is_premium?: boolean | null
+          offer_type?: string
+          title?: string
+          title_arabic?: string | null
+          updated_at?: string | null
+          valid_from?: string
+          valid_until?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offers_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendor_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -169,6 +397,92 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      vendor_events: {
+        Row: {
+          additional_images: string[] | null
+          booking_url: string | null
+          brochure_url: string | null
+          category: string
+          created_at: string | null
+          description: string | null
+          end_time: string | null
+          event_date: string
+          id: string
+          image_url: string | null
+          is_recurring: boolean | null
+          location_address: string | null
+          location_arabic: string | null
+          location_lat: number | null
+          location_lng: number | null
+          location_name: string
+          max_attendees: number | null
+          price: number | null
+          requirements: string | null
+          start_time: string
+          title: string
+          updated_at: string | null
+          vendor_id: string
+        }
+        Insert: {
+          additional_images?: string[] | null
+          booking_url?: string | null
+          brochure_url?: string | null
+          category: string
+          created_at?: string | null
+          description?: string | null
+          end_time?: string | null
+          event_date: string
+          id?: string
+          image_url?: string | null
+          is_recurring?: boolean | null
+          location_address?: string | null
+          location_arabic?: string | null
+          location_lat?: number | null
+          location_lng?: number | null
+          location_name: string
+          max_attendees?: number | null
+          price?: number | null
+          requirements?: string | null
+          start_time: string
+          title: string
+          updated_at?: string | null
+          vendor_id: string
+        }
+        Update: {
+          additional_images?: string[] | null
+          booking_url?: string | null
+          brochure_url?: string | null
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          end_time?: string | null
+          event_date?: string
+          id?: string
+          image_url?: string | null
+          is_recurring?: boolean | null
+          location_address?: string | null
+          location_arabic?: string | null
+          location_lat?: number | null
+          location_lng?: number | null
+          location_name?: string
+          max_attendees?: number | null
+          price?: number | null
+          requirements?: string | null
+          start_time?: string
+          title?: string
+          updated_at?: string | null
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_events_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendor_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       vendor_profiles: {
         Row: {

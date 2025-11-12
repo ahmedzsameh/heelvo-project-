@@ -19,7 +19,12 @@ import Join from "./pages/Join";
 import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
-import VendorPanel from "./pages/VendorPanel";
+import VendorDashboard from "./pages/vendor/VendorDashboard";
+import VendorMyStore from "./pages/vendor/VendorMyStore";
+import VendorOffers from "./pages/vendor/VendorOffers";
+import VendorCoupons from "./pages/vendor/VendorCoupons";
+import VendorEvents from "./pages/vendor/VendorEvents";
+import VendorBlogPosts from "./pages/vendor/VendorBlogPosts";
 import WriterPanel from "./pages/WriterPanel";
 import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "./components/ProtectedRoute";
@@ -57,11 +62,36 @@ const App = () => (
               <AdminDashboard />
             </ProtectedRoute>
           } />
-          <Route path="/vendor" element={
-            <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
-              <VendorPanel />
-            </ProtectedRoute>
-          } />
+        <Route path="/vendor" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/vendor/store" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorMyStore />
+          </ProtectedRoute>
+        } />
+        <Route path="/vendor/offers" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorOffers />
+          </ProtectedRoute>
+        } />
+        <Route path="/vendor/coupons" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorCoupons />
+          </ProtectedRoute>
+        } />
+        <Route path="/vendor/events" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorEvents />
+          </ProtectedRoute>
+        } />
+        <Route path="/vendor/blog" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorBlogPosts />
+          </ProtectedRoute>
+        } />
           <Route path="/writer" element={
             <ProtectedRoute allowedRoles={['writer']} requireApproval={true}>
               <WriterPanel />
