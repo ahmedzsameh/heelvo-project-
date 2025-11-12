@@ -16,6 +16,8 @@ import News from "./pages/News";
 import NewsDetails from "./pages/NewsDetails";
 import Premium from "./pages/Premium";
 import Join from "./pages/Join";
+import Auth from "./pages/Auth";
+import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -40,6 +42,8 @@ const App = () => (
           <Route path="/news/:newsId" element={<NewsDetails />} />
           <Route path="/premium" element={<Premium />} />
           <Route path="/join" element={<Join />} />
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/profile" element={<Profile />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

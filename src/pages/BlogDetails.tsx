@@ -9,13 +9,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ArrowLeft, Heart, Share2, MessageCircle, Clock, User, Calendar } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useFavoriteArticle } from "@/hooks/useFavorites";
 
 const BlogDetails = () => {
   const { blogId } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [liked, setLiked] = useState(false);
   const [comment, setComment] = useState("");
+  const { isFavorite, loading, toggleFavorite } = useFavoriteArticle(blogId || "", "blog");
 
   // Mock blog data
   const blogs: Record<string, any> = {
@@ -62,14 +63,6 @@ Remember, taking time for self-care isn't selfish—it's essential for maintaini
   };
 
   const blog = blogs[blogId || ""];
-
-  const handleLike = () => {
-    setLiked(!liked);
-    toast({
-      title: liked ? "Like removed" : "Article liked!",
-      description: liked ? "" : "Added to your favorites"
-    });
-  };
 
   const handleComment = () => {
     if (!comment.trim()) return;
@@ -148,11 +141,12 @@ Remember, taking time for self-care isn't selfish—it's essential for maintaini
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={handleLike}
-                    className={liked ? "text-destructive border-destructive" : ""}
+                    onClick={toggleFavorite}
+                    disabled={loading}
+                    className={isFavorite ? "text-destructive border-destructive" : ""}
                   >
-                    <Heart className={`w-4 h-4 mr-2 ${liked ? "fill-current" : ""}`} />
-                    {blog.likes + (liked ? 1 : 0)}
+                    <Heart className={`w-4 h-4 mr-2 ${isFavorite ? "fill-current" : ""}`} />
+                    {isFavorite ? "Saved" : "Save"}
                   </Button>
                   <Button variant="outline" size="sm">
                     <Share2 className="w-4 h-4 mr-2" />

@@ -8,8 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar, MapPin, Users, Clock, DollarSign, ArrowLeft, Share2 } from "lucide-react";
+import { Calendar, MapPin, Users, Clock, DollarSign, ArrowLeft, Share2, Heart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useFavoriteEvent } from "@/hooks/useFavorites";
+import { useEventRegistration } from "@/hooks/useEventRegistration";
 
 const EventDetails = () => {
   const { eventId } = useParams();
@@ -21,6 +23,9 @@ const EventDetails = () => {
     phone: "",
     guests: "1"
   });
+  
+  const { isFavorite, loading: favoriteLoading, toggleFavorite } = useFavoriteEvent(eventId || "");
+  const { isRegistered, loading: registrationLoading, register } = useEventRegistration(eventId || "");
 
   // Mock event data
   const events: Record<string, any> = {
@@ -46,13 +51,16 @@ const EventDetails = () => {
 
   const event = events[eventId || ""];
 
-  const handleRegistration = (e: React.FormEvent) => {
+  const handleRegistration = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: "Registration Successful!",
-      description: `You've registered for ${event.title}. Check your email for confirmation.`
-    });
-    setRegistrationData({ name: "", email: "", phone: "", guests: "1" });
+    const success = await register();
+    if (success) {
+      toast({
+        title: "Registration Successful!",
+        description: `You've registered for ${event.title}. Check your email for confirmation.`
+      });
+      setRegistrationData({ name: "", email: "", phone: "", guests: "1" });
+    }
   };
 
   if (!event) {
@@ -108,9 +116,20 @@ const EventDetails = () => {
                       <Badge variant="outline">EGP {event.price}</Badge>
                     )}
                   </div>
-                  <Button variant="ghost" size="icon">
-                    <Share2 className="w-5 h-5" />
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={toggleFavorite}
+                      disabled={favoriteLoading}
+                      className={isFavorite ? "text-destructive" : ""}
+                    >
+                      <Heart className={`w-5 h-5 ${isFavorite ? "fill-current" : ""}`} />
+                    </Button>
+                    <Button variant="ghost" size="icon">
+                      <Share2 className="w-5 h-5" />
+                    </Button>
+                  </div>
                 </div>
 
                 <h1 className="text-3xl md:text-4xl font-bold mb-4">{event.title}</h1>
@@ -248,8 +267,8 @@ const EventDetails = () => {
                     </div>
                   )}
 
-                  <Button type="submit" className="w-full">
-                    Complete Registration
+                  <Button type="submit" className="w-full" disabled={registrationLoading || isRegistered}>
+                    {isRegistered ? "Already Registered" : "Complete Registration"}
                   </Button>
 
                   <p className="text-xs text-muted-foreground text-center">

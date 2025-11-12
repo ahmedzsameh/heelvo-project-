@@ -4,11 +4,13 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Calendar, Share2 } from "lucide-react";
+import { ArrowLeft, Calendar, Share2, Heart } from "lucide-react";
+import { useFavoriteArticle } from "@/hooks/useFavorites";
 
 const NewsDetails = () => {
   const { newsId } = useParams();
   const navigate = useNavigate();
+  const { isFavorite, loading, toggleFavorite } = useFavoriteArticle(newsId || "", "news");
 
   // Mock news data
   const newsArticles: Record<string, any> = {
@@ -97,9 +99,20 @@ The Harmony Wellness Center is located at 45 Tahrir Street, Downtown Cairo, and 
               <div className="mb-8">
                 <div className="flex items-center justify-between mb-4">
                   <Badge>{article.category}</Badge>
-                  <Button variant="ghost" size="icon">
-                    <Share2 className="w-5 h-5" />
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={toggleFavorite}
+                      disabled={loading}
+                      className={isFavorite ? "text-destructive" : ""}
+                    >
+                      <Heart className={`w-5 h-5 ${isFavorite ? "fill-current" : ""}`} />
+                    </Button>
+                    <Button variant="ghost" size="icon">
+                      <Share2 className="w-5 h-5" />
+                    </Button>
+                  </div>
                 </div>
                 
                 <h1 className="text-3xl md:text-4xl font-bold mb-4">{article.title}</h1>
