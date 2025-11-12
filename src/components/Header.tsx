@@ -17,6 +17,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User as SupabaseUser } from "@supabase/supabase-js";
 import { useUserRole } from "@/hooks/useUserRole";
+import { AccountSwitcher } from "@/components/admin/AccountSwitcher";
 
 const Header = () => {
   const [user, setUser] = useState<SupabaseUser | null>(null);
@@ -95,12 +96,15 @@ const Header = () => {
           {user ? (
             <>
               {role === 'admin' && (
-                <Link to="/admin">
-                  <Button variant="outline" size="sm" className="gap-2">
-                    <Shield className="h-4 w-4" />
-                    <span className="hidden sm:inline">Admin</span>
-                  </Button>
-                </Link>
+                <>
+                  <AccountSwitcher />
+                  <Link to="/admin">
+                    <Button variant="outline" size="sm" className="gap-2">
+                      <Shield className="h-4 w-4" />
+                      <span className="hidden sm:inline">Admin</span>
+                    </Button>
+                  </Link>
+                </>
               )}
               {role === 'vendor' && (
                 <Link to="/vendor">
