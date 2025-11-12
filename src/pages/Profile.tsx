@@ -7,10 +7,13 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { LogOut, Heart, Calendar, BookOpen, Newspaper, Loader2 } from "lucide-react";
+import { LogOut, Heart, Calendar, BookOpen, Newspaper, Loader2, BarChart3, Edit2, Upload } from "lucide-react";
 
 interface FavoriteArticle {
   id: string;
@@ -39,6 +42,10 @@ const Profile = () => {
   const [favoriteArticles, setFavoriteArticles] = useState<FavoriteArticle[]>([]);
   const [favoriteEvents, setFavoriteEvents] = useState<FavoriteEvent[]>([]);
   const [registrations, setRegistrations] = useState<EventRegistration[]>([]);
+  const [displayName, setDisplayName] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     checkUser();
@@ -65,6 +72,17 @@ const Profile = () => {
 
   const loadUserData = async (userId: string) => {
     try {
+      // Load profile
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .single();
+
+      if (profileError) throw profileError;
+      setDisplayName(profile?.display_name || "");
+      setAvatarUrl(profile?.avatar_url || null);
+
       // Load favorite articles
       const { data: articles, error: articlesError } = await supabase
         .from("favorite_articles")
@@ -142,6 +160,56 @@ const Profile = () => {
     }
   };
 
+  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    try {
+      setUploading(true);
+
+      if (!event.target.files || event.target.files.length === 0) {
+        return;
+      }
+
+      const file = event.target.files[0];
+      const fileExt = file.name.split('.').pop();
+      const filePath = `${user!.id}/${Math.random()}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      setAvatarUrl(publicUrl);
+      toast.success("Avatar uploaded successfully");
+    } catch (error: any) {
+      toast.error(error.message || "Failed to upload avatar");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleUpdateProfile = async () => {
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          display_name: displayName,
+          avatar_url: avatarUrl,
+        })
+        .eq("id", user!.id);
+
+      if (error) throw error;
+
+      toast.success("Profile updated successfully");
+      setEditDialogOpen(false);
+    } catch (error: any) {
+      toast.error(error.message || "Failed to update profile");
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -152,7 +220,15 @@ const Profile = () => {
 
   if (!user) return null;
 
-  const initials = user.email?.substring(0, 2).toUpperCase() || "U";
+  const initials = displayName 
+    ? displayName.substring(0, 2).toUpperCase() 
+    : user.email?.substring(0, 2).toUpperCase() || "U";
+
+  const allActivity = [
+    ...favoriteArticles.map(a => ({ type: 'article', date: a.created_at, id: a.id })),
+    ...favoriteEvents.map(e => ({ type: 'event', date: e.created_at, id: e.id })),
+    ...registrations.map(r => ({ type: 'registration', date: r.registration_date, id: r.id })),
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 5);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -166,24 +242,81 @@ const Profile = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <Avatar className="w-16 h-16">
+                    {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName || user.email || "User"} />}
                     <AvatarFallback className="text-lg">{initials}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <CardTitle className="text-2xl">{user.email}</CardTitle>
+                    <CardTitle className="text-2xl">{displayName || user.email}</CardTitle>
                     <CardDescription>Manage your wellness journey</CardDescription>
                   </div>
                 </div>
-                <Button variant="outline" onClick={handleSignOut}>
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Sign Out
-                </Button>
+                <div className="flex gap-2">
+                  <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="outline">
+                        <Edit2 className="w-4 h-4 mr-2" />
+                        Edit Profile
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Edit Profile</DialogTitle>
+                        <DialogDescription>Update your profile information</DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4 py-4">
+                        <div className="flex flex-col items-center gap-4">
+                          <Avatar className="w-24 h-24">
+                            {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName || "User"} />}
+                            <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col items-center gap-2">
+                            <Label htmlFor="avatar" className="cursor-pointer">
+                              <div className="flex items-center gap-2 text-sm text-primary hover:underline">
+                                <Upload className="w-4 h-4" />
+                                {uploading ? "Uploading..." : "Upload Avatar"}
+                              </div>
+                            </Label>
+                            <Input
+                              id="avatar"
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={handleAvatarUpload}
+                              disabled={uploading}
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="displayName">Display Name</Label>
+                          <Input
+                            id="displayName"
+                            value={displayName}
+                            onChange={(e) => setDisplayName(e.target.value)}
+                            placeholder="Enter your display name"
+                          />
+                        </div>
+                        <Button onClick={handleUpdateProfile} className="w-full">
+                          Save Changes
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                  <Button variant="outline" onClick={handleSignOut}>
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Sign Out
+                  </Button>
+                </div>
               </div>
             </CardHeader>
           </Card>
 
           {/* Content Tabs */}
-          <Tabs defaultValue="articles" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+          <Tabs defaultValue="dashboard" className="w-full">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="dashboard">
+                <BarChart3 className="w-4 h-4 mr-2" />
+                Dashboard
+              </TabsTrigger>
               <TabsTrigger value="articles">
                 <Heart className="w-4 h-4 mr-2" />
                 Saved Articles
@@ -197,6 +330,73 @@ const Profile = () => {
                 Registrations
               </TabsTrigger>
             </TabsList>
+
+            <TabsContent value="dashboard" className="space-y-4">
+              <div className="grid gap-4 md:grid-cols-3">
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Saved Articles</CardTitle>
+                    <BookOpen className="h-4 w-4 text-muted-foreground" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">{favoriteArticles.length}</div>
+                    <p className="text-xs text-muted-foreground">Total articles saved</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Favorite Events</CardTitle>
+                    <Heart className="h-4 w-4 text-muted-foreground" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">{favoriteEvents.length}</div>
+                    <p className="text-xs text-muted-foreground">Events you love</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Registrations</CardTitle>
+                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">{registrations.length}</div>
+                    <p className="text-xs text-muted-foreground">Events registered</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Recent Activity</CardTitle>
+                  <CardDescription>Your latest interactions</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {allActivity.length === 0 ? (
+                    <p className="text-center text-muted-foreground py-8">No recent activity</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {allActivity.map((activity) => (
+                        <div key={activity.id} className="flex items-center gap-3 border-b pb-3 last:border-0">
+                          {activity.type === 'article' && <BookOpen className="w-4 h-4 text-primary" />}
+                          {activity.type === 'event' && <Heart className="w-4 h-4 text-primary" />}
+                          {activity.type === 'registration' && <Calendar className="w-4 h-4 text-primary" />}
+                          <div className="flex-1">
+                            <p className="text-sm font-medium">
+                              {activity.type === 'article' && 'Saved an article'}
+                              {activity.type === 'event' && 'Favorited an event'}
+                              {activity.type === 'registration' && 'Registered for an event'}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {new Date(activity.date).toLocaleDateString()} at {new Date(activity.date).toLocaleTimeString()}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
 
             <TabsContent value="articles" className="space-y-4">
               {favoriteArticles.length === 0 ? (
