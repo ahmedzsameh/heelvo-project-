@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ import {
 } from '@/components/ui/table';
 
 const VendorCoupons = () => {
+  const navigate = useNavigate();
   const [coupons, setCoupons] = useState<any[]>([]);
   const [redemptions, setRedemptions] = useState<any[]>([]);
   const [showRedemptionList, setShowRedemptionList] = useState(false);
@@ -116,7 +118,10 @@ const VendorCoupons = () => {
               <span className="mr-2">📋</span>
               Redemption List
             </Button>
-            <Button className="bg-green-600 hover:bg-green-700">
+            <Button 
+              className="bg-green-600 hover:bg-green-700"
+              onClick={() => navigate('/vendor/coupons/new')}
+            >
               <Plus className="h-4 w-4 mr-2" />
               Create Coupon
             </Button>
@@ -130,7 +135,10 @@ const VendorCoupons = () => {
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
               <p className="text-muted-foreground mb-4">No coupons yet</p>
-              <Button className="bg-green-600 hover:bg-green-700">
+              <Button 
+                className="bg-green-600 hover:bg-green-700"
+                onClick={() => navigate('/vendor/coupons/new')}
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Create Your First Coupon
               </Button>
@@ -153,11 +161,11 @@ const VendorCoupons = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => navigate(`/vendor/coupons/edit/${coupon.id}`)}>
                           <span className="mr-2">✏️</span>
                           Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => navigator.clipboard.writeText(coupon.code)}>
                           <span className="mr-2">📋</span>
                           Copy Code
                         </DropdownMenuItem>

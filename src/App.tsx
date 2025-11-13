@@ -24,6 +24,7 @@ import VendorMyStore from "./pages/vendor/VendorMyStore";
 import VendorEditStore from "./pages/vendor/VendorEditStore";
 import VendorOffers from "./pages/vendor/VendorOffers";
 import VendorCoupons from "./pages/vendor/VendorCoupons";
+import VendorEditCoupon from "./pages/vendor/VendorEditCoupon";
 import VendorEvents from "./pages/vendor/VendorEvents";
 import VendorBlogPosts from "./pages/vendor/VendorBlogPosts";
 import WriterPanel from "./pages/WriterPanel";
@@ -86,6 +87,16 @@ const App = () => (
         <Route path="/vendor/coupons" element={
           <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
             <VendorCoupons />
+          </ProtectedRoute>
+        } />
+        <Route path="/vendor/coupons/new" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorEditCoupon />
+          </ProtectedRoute>
+        } />
+        <Route path="/vendor/coupons/edit/:couponId" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorEditCoupon />
           </ProtectedRoute>
         } />
         <Route path="/vendor/events" element={
