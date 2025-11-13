@@ -1,9 +1,8 @@
 import { 
   Shield, 
   Users, 
-  Store, 
-  PenTool, 
-  Settings,
+  Building2, 
+  PenTool,
   LogOut,
   LayoutDashboard
 } from 'lucide-react';
@@ -25,9 +24,8 @@ import {
 const menuItems = [
   { title: 'Dashboard', url: '/admin', icon: LayoutDashboard },
   { title: 'Users', url: '/admin/users', icon: Users },
-  { title: 'Vendors', url: '/admin/vendors', icon: Store },
+  { title: 'Vendors', url: '/admin/vendors', icon: Building2 },
   { title: 'Writers', url: '/admin/writers', icon: PenTool },
-  { title: 'Settings', url: '/admin/settings', icon: Settings },
 ];
 
 export function AdminSidebar() {

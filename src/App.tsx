@@ -19,6 +19,9 @@ import Join from "./pages/Join";
 import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminVendors from "./pages/admin/AdminVendors";
+import AdminWriters from "./pages/admin/AdminWriters";
 import VendorDashboard from "./pages/vendor/VendorDashboard";
 import VendorMyStore from "./pages/vendor/VendorMyStore";
 import VendorEditStore from "./pages/vendor/VendorEditStore";
@@ -65,6 +68,21 @@ const App = () => (
           <Route path="/admin" element={
             <ProtectedRoute allowedRoles={['admin']}>
               <AdminDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/users" element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminUsers />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/vendors" element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminVendors />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/writers" element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminWriters />
             </ProtectedRoute>
           } />
         <Route path="/vendor" element={
