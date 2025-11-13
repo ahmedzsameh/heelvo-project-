@@ -8,9 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useToast } from '@/hooks/use-toast';
-import { CheckCircle, XCircle, Eye, Trash2, Building2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
+import { useToast } from '@/hooks/use-toast';
+import { Check, X, Edit, Trash2, UserPlus } from 'lucide-react';
 
 const AdminVendors = () => {
   const [vendors, setVendors] = useState<any[]>([]);
@@ -18,10 +21,23 @@ const AdminVendors = () => {
   const [approvedVendors, setApprovedVendors] = useState<any[]>([]);
   const [rejectedVendors, setRejectedVendors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState<any>(null);
   const [vendorToDelete, setVendorToDelete] = useState<any>(null);
+  const [formData, setFormData] = useState({
+    business_name: '',
+    business_category: '',
+    business_description: '',
+    business_address: '',
+    city: '',
+    contact_person_name: '',
+    contact_email: '',
+    contact_phone: '',
+    registration_number: '',
+    website: ''
+  });
   const { toast } = useToast();
 
   useEffect(() => {
@@ -31,7 +47,6 @@ const AdminVendors = () => {
   const loadVendors = async () => {
     try {
       setLoading(true);
-      
       const { data: vendorsData, error } = await supabase
         .from('vendor_profiles')
         .select('*')
@@ -55,16 +70,16 @@ const AdminVendors = () => {
     }
   };
 
-  const handleApproval = async (vendorId: string, status: 'approved' | 'rejected') => {
+  const handleApproveVendor = async (vendor: any) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
       const { error } = await supabase.functions.invoke('approve-registration', {
         body: {
-          profileId: vendorId,
+          profileId: vendor.id,
           profileType: 'vendor',
-          status,
+          status: 'approved',
           adminId: user.id,
         },
       });
@@ -72,24 +87,146 @@ const AdminVendors = () => {
       if (error) throw error;
 
       toast({
-        title: status === 'approved' ? 'Approved' : 'Rejected',
-        description: `Vendor registration has been ${status}. Email notification sent.`,
+        title: 'Approved',
+        description: 'Vendor registration approved',
       });
 
       loadVendors();
     } catch (error) {
-      console.error('Error updating approval:', error);
+      console.error('Error approving vendor:', error);
       toast({
         title: 'Error',
-        description: 'Failed to update approval status.',
+        description: 'Failed to approve vendor',
         variant: 'destructive',
       });
     }
   };
 
-  const handleViewDetails = (vendor: any) => {
+  const handleRejectVendor = async (vendor: any) => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { error } = await supabase.functions.invoke('approve-registration', {
+        body: {
+          profileId: vendor.id,
+          profileType: 'vendor',
+          status: 'rejected',
+          adminId: user.id,
+        },
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: 'Rejected',
+        description: 'Vendor registration rejected',
+      });
+
+      loadVendors();
+    } catch (error) {
+      console.error('Error rejecting vendor:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to reject vendor',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleEdit = (vendor: any) => {
     setSelectedVendor(vendor);
-    setDetailsDialogOpen(true);
+    setFormData({
+      business_name: vendor.business_name || '',
+      business_category: vendor.business_category || '',
+      business_description: vendor.business_description || '',
+      business_address: vendor.business_address || '',
+      city: vendor.city || '',
+      contact_person_name: vendor.contact_person_name || '',
+      contact_email: vendor.contact_email || '',
+      contact_phone: vendor.contact_phone || '',
+      registration_number: vendor.registration_number || '',
+      website: vendor.website || ''
+    });
+    setEditDialogOpen(true);
+  };
+
+  const handleCreate = () => {
+    setFormData({
+      business_name: '',
+      business_category: '',
+      business_description: '',
+      business_address: '',
+      city: '',
+      contact_person_name: '',
+      contact_email: '',
+      contact_phone: '',
+      registration_number: '',
+      website: ''
+    });
+    setCreateDialogOpen(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!selectedVendor) return;
+
+    try {
+      const { error } = await supabase
+        .from('vendor_profiles')
+        .update(formData)
+        .eq('id', selectedVendor.id);
+
+      if (error) throw error;
+
+      toast({
+        title: 'Success',
+        description: 'Vendor profile updated successfully',
+      });
+
+      setEditDialogOpen(false);
+      setSelectedVendor(null);
+      loadVendors();
+    } catch (error) {
+      console.error('Error updating vendor:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update vendor profile',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleCreateVendor = async () => {
+    toast({
+      title: 'Info',
+      description: 'Creating new vendor requires user authentication setup',
+    });
+    setCreateDialogOpen(false);
+  };
+
+  const handleToggleActive = async (vendor: any) => {
+    try {
+      const { error } = await supabase
+        .from('vendor_profiles')
+        .update({ is_active: !vendor.is_active })
+        .eq('id', vendor.id);
+
+      if (error) throw error;
+
+      toast({
+        title: 'Success',
+        description: `Vendor ${!vendor.is_active ? 'activated' : 'deactivated'} successfully`,
+      });
+
+      loadVendors();
+    } catch (error) {
+      console.error('Error toggling vendor status:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update vendor status',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleOpenDeleteDialog = (vendor: any) => {
@@ -125,13 +262,17 @@ const AdminVendors = () => {
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    const colors = {
-      pending: 'bg-yellow-500',
-      approved: 'bg-green-500',
-      rejected: 'bg-red-500',
-    };
-    return <Badge className={colors[status as keyof typeof colors] || 'bg-muted'}>{status}</Badge>;
+  const getStatusBadgeColor = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'bg-yellow-500';
+      case 'approved':
+        return 'bg-green-500';
+      case 'rejected':
+        return 'bg-red-500';
+      default:
+        return 'bg-muted';
+    }
   };
 
   const VendorTable = ({ vendors }: { vendors: any[] }) => (
@@ -139,10 +280,10 @@ const AdminVendors = () => {
       <TableHeader>
         <TableRow>
           <TableHead>Business Name</TableHead>
-          <TableHead>Contact Person</TableHead>
           <TableHead>Category</TableHead>
+          <TableHead>Contact</TableHead>
+          <TableHead>Approval</TableHead>
           <TableHead>Status</TableHead>
-          <TableHead>Registered</TableHead>
           <TableHead>Actions</TableHead>
         </TableRow>
       </TableHeader>
@@ -150,50 +291,55 @@ const AdminVendors = () => {
         {vendors.map((vendor) => (
           <TableRow key={vendor.id}>
             <TableCell className="font-medium">{vendor.business_name}</TableCell>
-            <TableCell>{vendor.contact_person_name}</TableCell>
             <TableCell>{vendor.business_category}</TableCell>
-            <TableCell>{getStatusBadge(vendor.approval_status)}</TableCell>
-            <TableCell>{new Date(vendor.created_at).toLocaleDateString()}</TableCell>
+            <TableCell>{vendor.contact_email}</TableCell>
             <TableCell>
-              <div className="flex gap-2">
+              <Badge className={getStatusBadgeColor(vendor.approval_status)}>
+                {vendor.approval_status}
+              </Badge>
+            </TableCell>
+            <TableCell>
+              <Badge className={vendor.is_active ? 'bg-primary' : 'bg-muted'}>
+                {vendor.is_active ? 'Active' : 'Inactive'}
+              </Badge>
+            </TableCell>
+            <TableCell>
+              <div className="flex gap-2 items-center flex-wrap">
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleViewDetails(vendor)}
-                  className="gap-1"
+                  onClick={() => handleEdit(vendor)}
                 >
-                  <Eye className="h-4 w-4" />
-                  View
+                  <Edit className="h-4 w-4" />
                 </Button>
                 {vendor.approval_status === 'pending' && (
                   <>
                     <Button
                       size="sm"
-                      onClick={() => handleApproval(vendor.id, 'approved')}
-                      className="gap-1"
+                      variant="default"
+                      onClick={() => handleApproveVendor(vendor)}
                     >
-                      <CheckCircle className="h-4 w-4" />
-                      Approve
+                      <Check className="h-4 w-4" />
                     </Button>
                     <Button
                       size="sm"
                       variant="destructive"
-                      onClick={() => handleApproval(vendor.id, 'rejected')}
-                      className="gap-1"
+                      onClick={() => handleRejectVendor(vendor)}
                     >
-                      <XCircle className="h-4 w-4" />
-                      Reject
+                      <X className="h-4 w-4" />
                     </Button>
                   </>
                 )}
+                <Switch
+                  checked={vendor.is_active}
+                  onCheckedChange={() => handleToggleActive(vendor)}
+                />
                 <Button
                   size="sm"
                   variant="destructive"
                   onClick={() => handleOpenDeleteDialog(vendor)}
-                  className="gap-1"
                 >
                   <Trash2 className="h-4 w-4" />
-                  Delete
                 </Button>
               </div>
             </TableCell>
@@ -206,25 +352,28 @@ const AdminVendors = () => {
   return (
     <AdminLayout>
       <div className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2 flex items-center gap-2">
-            <Building2 className="h-8 w-8" />
-            Vendor Management
-          </h1>
-          <p className="text-muted-foreground">View and manage vendor registrations</p>
+        <div className="mb-8 flex justify-between items-center">
+          <div>
+            <h1 className="text-4xl font-bold mb-2">Vendor Management</h1>
+            <p className="text-muted-foreground">Review and manage vendor applications</p>
+          </div>
+          <Button onClick={handleCreate} className="gap-2">
+            <UserPlus className="h-4 w-4" />
+            Create New Vendor
+          </Button>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Vendors ({vendors.length})</CardTitle>
-            <CardDescription>Manage vendor applications and accounts</CardDescription>
+            <CardTitle>Vendors</CardTitle>
+            <CardDescription>Manage vendor registrations and approvals</CardDescription>
           </CardHeader>
           <CardContent>
             {loading ? (
               <p className="text-center py-8">Loading...</p>
             ) : (
               <Tabs defaultValue="pending">
-                <TabsList>
+                <TabsList className="grid w-full grid-cols-4">
                   <TabsTrigger value="pending">Pending ({pendingVendors.length})</TabsTrigger>
                   <TabsTrigger value="approved">Approved ({approvedVendors.length})</TabsTrigger>
                   <TabsTrigger value="rejected">Rejected ({rejectedVendors.length})</TabsTrigger>
@@ -233,7 +382,7 @@ const AdminVendors = () => {
 
                 <TabsContent value="pending" className="mt-4">
                   {pendingVendors.length === 0 ? (
-                    <p className="text-muted-foreground text-center py-8">No pending vendor approvals</p>
+                    <p className="text-muted-foreground text-center py-8">No pending vendors</p>
                   ) : (
                     <VendorTable vendors={pendingVendors} />
                   )}
@@ -263,74 +412,115 @@ const AdminVendors = () => {
           </CardContent>
         </Card>
 
-        {/* Vendor Details Dialog */}
-        <Dialog open={detailsDialogOpen} onOpenChange={setDetailsDialogOpen}>
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        {/* Edit Dialog */}
+        <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Vendor Details</DialogTitle>
+              <DialogTitle>Edit Vendor Profile</DialogTitle>
+              <DialogDescription>Update vendor information</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-muted-foreground">Business Name</Label>
-                  <p className="font-medium">{selectedVendor?.business_name}</p>
+                <div className="space-y-2">
+                  <Label>Business Name *</Label>
+                  <Input
+                    value={formData.business_name}
+                    onChange={(e) => setFormData({ ...formData, business_name: e.target.value })}
+                  />
                 </div>
-                <div>
-                  <Label className="text-muted-foreground">Category</Label>
-                  <p className="font-medium">{selectedVendor?.business_category}</p>
+                <div className="space-y-2">
+                  <Label>Business Category *</Label>
+                  <Input
+                    value={formData.business_category}
+                    onChange={(e) => setFormData({ ...formData, business_category: e.target.value })}
+                  />
                 </div>
-                <div>
-                  <Label className="text-muted-foreground">Contact Person</Label>
-                  <p className="font-medium">{selectedVendor?.contact_person_name}</p>
+                <div className="space-y-2">
+                  <Label>Contact Person *</Label>
+                  <Input
+                    value={formData.contact_person_name}
+                    onChange={(e) => setFormData({ ...formData, contact_person_name: e.target.value })}
+                  />
                 </div>
-                <div>
-                  <Label className="text-muted-foreground">Contact Email</Label>
-                  <p className="font-medium">{selectedVendor?.contact_email}</p>
+                <div className="space-y-2">
+                  <Label>Contact Email *</Label>
+                  <Input
+                    type="email"
+                    value={formData.contact_email}
+                    onChange={(e) => setFormData({ ...formData, contact_email: e.target.value })}
+                  />
                 </div>
-                <div>
-                  <Label className="text-muted-foreground">Contact Phone</Label>
-                  <p className="font-medium">{selectedVendor?.contact_phone}</p>
+                <div className="space-y-2">
+                  <Label>Contact Phone *</Label>
+                  <Input
+                    value={formData.contact_phone}
+                    onChange={(e) => setFormData({ ...formData, contact_phone: e.target.value })}
+                  />
                 </div>
-                <div>
-                  <Label className="text-muted-foreground">City</Label>
-                  <p className="font-medium">{selectedVendor?.city}</p>
+                <div className="space-y-2">
+                  <Label>Registration Number *</Label>
+                  <Input
+                    value={formData.registration_number}
+                    onChange={(e) => setFormData({ ...formData, registration_number: e.target.value })}
+                  />
                 </div>
-                <div className="col-span-2">
-                  <Label className="text-muted-foreground">Business Address</Label>
-                  <p className="font-medium">{selectedVendor?.business_address}</p>
+                <div className="space-y-2">
+                  <Label>City *</Label>
+                  <Input
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                  />
                 </div>
-                <div className="col-span-2">
-                  <Label className="text-muted-foreground">Registration Number</Label>
-                  <p className="font-medium">{selectedVendor?.registration_number}</p>
+                <div className="space-y-2">
+                  <Label>Website</Label>
+                  <Input
+                    value={formData.website}
+                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                  />
                 </div>
-                {selectedVendor?.website && (
-                  <div className="col-span-2">
-                    <Label className="text-muted-foreground">Website</Label>
-                    <p className="font-medium">{selectedVendor.website}</p>
-                  </div>
-                )}
-                {selectedVendor?.business_description && (
-                  <div className="col-span-2">
-                    <Label className="text-muted-foreground">Description</Label>
-                    <p className="font-medium">{selectedVendor.business_description}</p>
-                  </div>
-                )}
-                <div>
-                  <Label className="text-muted-foreground">Status</Label>
-                  <div className="mt-1">{getStatusBadge(selectedVendor?.approval_status)}</div>
-                </div>
-                <div>
-                  <Label className="text-muted-foreground">Registered</Label>
-                  <p className="font-medium">
-                    {selectedVendor?.created_at
-                      ? new Date(selectedVendor.created_at).toLocaleString()
-                      : 'N/A'}
-                  </p>
-                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Business Address *</Label>
+                <Input
+                  value={formData.business_address}
+                  onChange={(e) => setFormData({ ...formData, business_address: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Business Description</Label>
+                <Textarea
+                  value={formData.business_description}
+                  onChange={(e) => setFormData({ ...formData, business_description: e.target.value })}
+                  rows={4}
+                />
               </div>
             </div>
             <DialogFooter>
-              <Button onClick={() => setDetailsDialogOpen(false)}>Close</Button>
+              <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleSaveEdit}>Save Changes</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Create Dialog */}
+        <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create New Vendor</DialogTitle>
+              <DialogDescription>Add a new vendor profile</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <p className="text-sm text-muted-foreground">
+                Note: Creating a new vendor requires authentication setup. This feature needs to be implemented with proper user creation flow.
+              </p>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleCreateVendor}>Create Vendor</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

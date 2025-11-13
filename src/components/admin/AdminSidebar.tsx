@@ -23,7 +23,7 @@ import {
 
 const menuItems = [
   { title: 'Dashboard', url: '/admin', icon: LayoutDashboard },
-  { title: 'Users', url: '/admin/users', icon: Users },
+  { title: 'Clients', url: '/admin/clients', icon: Users },
   { title: 'Vendors', url: '/admin/vendors', icon: Building2 },
   { title: 'Writers', url: '/admin/writers', icon: PenTool },
 ];

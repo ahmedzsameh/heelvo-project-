@@ -77,6 +77,7 @@ export type Database = {
           full_name: string
           how_heard_about: string | null
           id: string
+          is_active: boolean
           phone_number: string | null
           updated_at: string | null
           user_id: string
@@ -90,6 +91,7 @@ export type Database = {
           full_name: string
           how_heard_about?: string | null
           id?: string
+          is_active?: boolean
           phone_number?: string | null
           updated_at?: string | null
           user_id: string
@@ -103,6 +105,7 @@ export type Database = {
           full_name?: string
           how_heard_about?: string | null
           id?: string
+          is_active?: boolean
           phone_number?: string | null
           updated_at?: string | null
           user_id?: string
@@ -499,6 +502,7 @@ export type Database = {
           contact_phone: string
           created_at: string | null
           id: string
+          is_active: boolean
           registration_number: string
           updated_at: string | null
           user_id: string
@@ -518,6 +522,7 @@ export type Database = {
           contact_phone: string
           created_at?: string | null
           id?: string
+          is_active?: boolean
           registration_number: string
           updated_at?: string | null
           user_id: string
@@ -537,6 +542,7 @@ export type Database = {
           contact_phone?: string
           created_at?: string | null
           id?: string
+          is_active?: boolean
           registration_number?: string
           updated_at?: string | null
           user_id?: string
@@ -557,6 +563,7 @@ export type Database = {
           full_name_arabic: string | null
           id: string
           instagram: string | null
+          is_active: boolean
           linkedin: string | null
           specializations: string[] | null
           twitter: string | null
@@ -575,6 +582,7 @@ export type Database = {
           full_name_arabic?: string | null
           id?: string
           instagram?: string | null
+          is_active?: boolean
           linkedin?: string | null
           specializations?: string[] | null
           twitter?: string | null
@@ -593,6 +601,7 @@ export type Database = {
           full_name_arabic?: string | null
           id?: string
           instagram?: string | null
+          is_active?: boolean
           linkedin?: string | null
           specializations?: string[] | null
           twitter?: string | null

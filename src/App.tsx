@@ -19,7 +19,7 @@ import Join from "./pages/Join";
 import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
-import AdminUsers from "./pages/admin/AdminUsers";
+import AdminClients from "./pages/admin/AdminClients";
 import AdminVendors from "./pages/admin/AdminVendors";
 import AdminWriters from "./pages/admin/AdminWriters";
 import VendorDashboard from "./pages/vendor/VendorDashboard";
@@ -70,9 +70,9 @@ const App = () => (
               <AdminDashboard />
             </ProtectedRoute>
           } />
-          <Route path="/admin/users" element={
+          <Route path="/admin/clients" element={
             <ProtectedRoute allowedRoles={['admin']}>
-              <AdminUsers />
+              <AdminClients />
             </ProtectedRoute>
           } />
           <Route path="/admin/vendors" element={
