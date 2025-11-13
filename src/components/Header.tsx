@@ -8,20 +8,15 @@ import {
   Calendar, 
   FileText, 
   Newspaper,
-  User,
-  Shield,
-  Building2,
-  PenTool
+  User
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User as SupabaseUser } from "@supabase/supabase-js";
-import { useUserRole } from "@/hooks/useUserRole";
-import { AccountSwitcher } from "@/components/admin/AccountSwitcher";
+import { UserMenu } from "@/components/UserMenu";
 
 const Header = () => {
   const [user, setUser] = useState<SupabaseUser | null>(null);
-  const { role } = useUserRole();
 
   useEffect(() => {
     // Check current session
@@ -36,11 +31,6 @@ const Header = () => {
 
     return () => subscription.unsubscribe();
   }, []);
-
-  // Hide header completely for admin, vendor, and writer
-  if (role === 'admin' || role === 'vendor' || role === 'writer') {
-    return null;
-  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -99,12 +89,7 @@ const Header = () => {
 
         <div className="flex items-center gap-2">
           {user ? (
-            <Link to="/profile">
-              <Button variant="outline" size="sm" className="gap-2">
-                <User className="h-4 w-4" />
-                <span className="hidden sm:inline">Profile</span>
-              </Button>
-            </Link>
+            <UserMenu />
           ) : (
             <Link to="/auth">
               <Button variant="outline" size="sm" className="gap-2">
