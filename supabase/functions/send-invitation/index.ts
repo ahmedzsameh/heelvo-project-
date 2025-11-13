@@ -55,7 +55,7 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Invalid email address");
     }
 
-    // Check for existing pending invitation
+    // If a pending invitation exists, refresh it instead of failing
     const { data: existingInvitation } = await supabase
       .from("invitations")
       .select("*")
@@ -63,38 +63,55 @@ const handler = async (req: Request): Promise<Response> => {
       .eq("status", "pending")
       .single();
 
-    if (existingInvitation) {
-      throw new Error("An invitation has already been sent to this email");
-    }
+    let invitation = existingInvitation;
+    let token_str = crypto.randomUUID();
 
-    // Generate unique token
-    const token_str = crypto.randomUUID();
-    
-    // Create invitation (expires in 7 days)
+    // Create or refresh invitation (expires in 7 days)
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
 
-    const { data: invitation, error: inviteError } = await supabase
-      .from("invitations")
-      .insert({
-        email,
-        role,
-        token: token_str,
-        invited_by: user.id,
-        profile_data: profileData || {},
-        expires_at: expiresAt.toISOString(),
-      })
-      .select()
-      .single();
+    if (existingInvitation) {
+      const { data: updated, error: updateError } = await supabase
+        .from("invitations")
+        .update({
+          token: token_str,
+          profile_data: profileData || existingInvitation.profile_data || {},
+          expires_at: expiresAt.toISOString(),
+          status: 'pending',
+        })
+        .eq("id", existingInvitation.id)
+        .select()
+        .single();
 
-    if (inviteError) {
-      console.error("Error creating invitation:", inviteError);
-      throw new Error("Failed to create invitation");
+      if (updateError) {
+        console.error("Error refreshing invitation:", updateError);
+        throw new Error("Failed to refresh invitation");
+      }
+      invitation = updated;
+    } else {
+      const { data: inserted, error: inviteError } = await supabase
+        .from("invitations")
+        .insert({
+          email,
+          role,
+          token: token_str,
+          invited_by: user.id,
+          profile_data: profileData || {},
+          expires_at: expiresAt.toISOString(),
+        })
+        .select()
+        .single();
+
+      if (inviteError) {
+        console.error("Error creating invitation:", inviteError);
+        throw new Error("Failed to create invitation");
+      }
+      invitation = inserted;
     }
 
     // Get the app URL from environment or construct it
     const appUrl = Deno.env.get("APP_URL") || "https://your-app-url.com";
-    const invitationUrl = `${appUrl}/invitation/accept?token=${token_str}`;
+    const invitationUrl = `${appUrl}/invitation/accept?token=${invitation.token}`;
 
     // Send invitation email
     const roleLabels = {
