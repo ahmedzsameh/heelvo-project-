@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const VendorBlogPosts = () => {
+  const navigate = useNavigate();
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -72,7 +74,10 @@ const VendorBlogPosts = () => {
             </h1>
             <p className="text-muted-foreground">Share your wellness expertise with the community</p>
           </div>
-          <Button className="bg-green-600 hover:bg-green-700">
+          <Button 
+            className="bg-green-600 hover:bg-green-700"
+            onClick={() => navigate('/vendor/blog/new')}
+          >
             <Plus className="h-4 w-4 mr-2" />
             Write Article
           </Button>
@@ -85,7 +90,10 @@ const VendorBlogPosts = () => {
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
               <p className="text-muted-foreground mb-4">No articles yet</p>
-              <Button className="bg-green-600 hover:bg-green-700">
+              <Button 
+                className="bg-green-600 hover:bg-green-700"
+                onClick={() => navigate('/vendor/blog/new')}
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Write Your First Article
               </Button>
@@ -122,7 +130,7 @@ const VendorBlogPosts = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => navigate(`/vendor/blog/edit/${post.id}`)}>
                           <span className="mr-2">✏️</span>
                           Edit
                         </DropdownMenuItem>

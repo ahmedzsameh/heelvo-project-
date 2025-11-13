@@ -26,7 +26,9 @@ import VendorOffers from "./pages/vendor/VendorOffers";
 import VendorCoupons from "./pages/vendor/VendorCoupons";
 import VendorEditCoupon from "./pages/vendor/VendorEditCoupon";
 import VendorEvents from "./pages/vendor/VendorEvents";
+import VendorEditEvent from "./pages/vendor/VendorEditEvent";
 import VendorBlogPosts from "./pages/vendor/VendorBlogPosts";
+import VendorEditBlogPost from "./pages/vendor/VendorEditBlogPost";
 import WriterPanel from "./pages/WriterPanel";
 import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "./components/ProtectedRoute";
@@ -104,9 +106,29 @@ const App = () => (
             <VendorEvents />
           </ProtectedRoute>
         } />
+        <Route path="/vendor/events/new" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorEditEvent />
+          </ProtectedRoute>
+        } />
+        <Route path="/vendor/events/edit/:eventId" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorEditEvent />
+          </ProtectedRoute>
+        } />
         <Route path="/vendor/blog" element={
           <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
             <VendorBlogPosts />
+          </ProtectedRoute>
+        } />
+        <Route path="/vendor/blog/new" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorEditBlogPost />
+          </ProtectedRoute>
+        } />
+        <Route path="/vendor/blog/edit/:postId" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorEditBlogPost />
           </ProtectedRoute>
         } />
           <Route path="/writer" element={

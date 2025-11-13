@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,7 @@ import { Plus, Calendar, Clock, MapPin, Users, DollarSign } from 'lucide-react';
 import VendorLayout from '@/components/vendor/VendorLayout';
 
 const VendorEvents = () => {
+  const navigate = useNavigate();
   const [events, setEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -53,7 +55,10 @@ const VendorEvents = () => {
             </h1>
             <p className="text-muted-foreground">Create and manage wellness events for your community</p>
           </div>
-          <Button className="bg-green-600 hover:bg-green-700">
+          <Button 
+            className="bg-green-600 hover:bg-green-700"
+            onClick={() => navigate('/vendor/events/new')}
+          >
             <Plus className="h-4 w-4 mr-2" />
             Create Event
           </Button>
@@ -67,7 +72,10 @@ const VendorEvents = () => {
             <CardContent className="flex flex-col items-center justify-center py-12">
               <Calendar className="h-12 w-12 text-muted-foreground mb-4" />
               <p className="text-muted-foreground mb-4">No events yet</p>
-              <Button className="bg-green-600 hover:bg-green-700">
+              <Button 
+                className="bg-green-600 hover:bg-green-700"
+                onClick={() => navigate('/vendor/events/new')}
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Create Your First Event
               </Button>
@@ -76,7 +84,11 @@ const VendorEvents = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {events.map((event) => (
-              <Card key={event.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+              <Card 
+                key={event.id} 
+                className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={() => navigate(`/vendor/events/edit/${event.id}`)}
+              >
                 <div className="h-48 bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
                   <span className="text-6xl">🧘</span>
                 </div>
