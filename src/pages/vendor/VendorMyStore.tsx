@@ -48,7 +48,7 @@ const VendorMyStore = () => {
         {/* Header */}
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold">My Store Profile</h1>
-          <Button>
+          <Button onClick={() => window.location.href = '/vendor/store/edit'}>
             <span className="mr-2">✏️</span>
             Edit Profile
           </Button>

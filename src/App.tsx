@@ -21,6 +21,7 @@ import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
 import VendorDashboard from "./pages/vendor/VendorDashboard";
 import VendorMyStore from "./pages/vendor/VendorMyStore";
+import VendorEditStore from "./pages/vendor/VendorEditStore";
 import VendorOffers from "./pages/vendor/VendorOffers";
 import VendorCoupons from "./pages/vendor/VendorCoupons";
 import VendorEvents from "./pages/vendor/VendorEvents";
@@ -70,6 +71,11 @@ const App = () => (
         <Route path="/vendor/store" element={
           <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
             <VendorMyStore />
+          </ProtectedRoute>
+        } />
+        <Route path="/vendor/store/edit" element={
+          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
+            <VendorEditStore />
           </ProtectedRoute>
         } />
         <Route path="/vendor/offers" element={
