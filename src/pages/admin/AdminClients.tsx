@@ -45,26 +45,12 @@ const AdminClients = () => {
       setLoading(true);
       const { data: clientProfiles, error } = await supabase
         .from('client_profiles')
-        .select(`
-          *,
-          profiles!inner(display_name)
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
       
-      // Get user emails
-      const clientsWithEmails = await Promise.all(
-        (clientProfiles || []).map(async (client) => {
-          const { data: { user } } = await supabase.auth.admin.getUserById(client.user_id);
-          return {
-            ...client,
-            email: user?.email || null
-          };
-        })
-      );
-      
-      setClients(clientsWithEmails);
+      setClients(clientProfiles || []);
     } catch (error) {
       console.error('Error loading clients:', error);
       toast({
@@ -143,12 +129,44 @@ const AdminClients = () => {
 
   const handleCreateClient = async () => {
     try {
-      // First create auth user (you'll need to implement this properly)
-      toast({
-        title: 'Info',
-        description: 'Creating new client requires user authentication setup',
+      if (!formData.full_name) {
+        toast({
+          title: 'Error',
+          description: 'Full name is required',
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      // Generate temporary password
+      const tempPassword = Math.random().toString(36).slice(-8) + 'A1!';
+
+      const { error } = await supabase.functions.invoke('create-user', {
+        body: {
+          email: formData.full_name.toLowerCase().replace(/\s+/g, '.') + '@temp.com',
+          password: tempPassword,
+          role: 'client',
+          profileData: {
+            full_name: formData.full_name,
+            phone_number: formData.phone_number,
+            city: formData.city,
+            date_of_birth: formData.date_of_birth || null,
+            wellness_interests: formData.wellness_interests ? formData.wellness_interests.split(',').map(s => s.trim()) : null,
+            how_heard_about: formData.how_heard_about,
+            additional_info: formData.additional_info,
+          },
+        },
       });
+
+      if (error) throw error;
+
+      toast({
+        title: 'Success',
+        description: 'Client created successfully',
+      });
+
       setCreateDialogOpen(false);
+      loadClients();
     } catch (error) {
       console.error('Error creating client:', error);
       toast({
@@ -271,13 +289,6 @@ const AdminClients = () => {
                       <TableCell>{new Date(client.created_at).toLocaleDateString()}</TableCell>
                       <TableCell>
                         <div className="flex gap-2 items-center flex-wrap">
-                          {client.email && (
-                            <ResendInvitationButton 
-                              email={client.email}
-                              role="client"
-                              onResent={loadClients}
-                            />
-                          )}
                           <Button
                             size="sm"
                             variant="outline"
@@ -390,9 +401,60 @@ const AdminClients = () => {
               <DialogDescription>Add a new client profile</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <p className="text-sm text-muted-foreground">
-                Note: Creating a new client requires authentication setup. This feature needs to be implemented with proper user creation flow.
-              </p>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Full Name *</Label>
+                  <Input
+                    value={formData.full_name}
+                    onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Phone Number</Label>
+                  <Input
+                    value={formData.phone_number}
+                    onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>City</Label>
+                  <Input
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Date of Birth</Label>
+                  <Input
+                    type="date"
+                    value={formData.date_of_birth}
+                    onChange={(e) => setFormData({ ...formData, date_of_birth: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Wellness Interests (comma-separated)</Label>
+                <Input
+                  value={formData.wellness_interests}
+                  onChange={(e) => setFormData({ ...formData, wellness_interests: e.target.value })}
+                  placeholder="yoga, meditation, fitness"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>How Heard About Us</Label>
+                <Input
+                  value={formData.how_heard_about}
+                  onChange={(e) => setFormData({ ...formData, how_heard_about: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Additional Information</Label>
+                <Textarea
+                  value={formData.additional_info}
+                  onChange={(e) => setFormData({ ...formData, additional_info: e.target.value })}
+                  rows={3}
+                />
+              </div>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>

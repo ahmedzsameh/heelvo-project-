@@ -218,11 +218,55 @@ const AdminWriters = () => {
   };
 
   const handleCreateWriter = async () => {
-    toast({
-      title: 'Info',
-      description: 'Creating new writer requires user authentication setup',
-    });
-    setCreateDialogOpen(false);
+    try {
+      if (!formData.full_name) {
+        toast({
+          title: 'Error',
+          description: 'Full name is required',
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      const tempEmail = formData.full_name.toLowerCase().replace(/\s+/g, '.') + '@temp.com';
+      const tempPassword = Math.random().toString(36).slice(-8) + 'A1!';
+
+      const { error } = await supabase.functions.invoke('create-user', {
+        body: {
+          email: tempEmail,
+          password: tempPassword,
+          role: 'writer',
+          profileData: {
+            full_name: formData.full_name,
+            full_name_arabic: formData.full_name_arabic,
+            bio: formData.bio,
+            bio_arabic: formData.bio_arabic,
+            specializations: formData.specializations ? formData.specializations.split(',').map(s => s.trim()) : null,
+            instagram: formData.instagram,
+            twitter: formData.twitter,
+            linkedin: formData.linkedin,
+            blog_website: formData.blog_website,
+          },
+        },
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: 'Success',
+        description: 'Writer created successfully',
+      });
+
+      setCreateDialogOpen(false);
+      loadWriters();
+    } catch (error) {
+      console.error('Error creating writer:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to create writer',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleToggleActive = async (writer: any) => {
@@ -542,15 +586,86 @@ const AdminWriters = () => {
 
         {/* Create Dialog */}
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
-          <DialogContent>
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create New Writer</DialogTitle>
               <DialogDescription>Add a new writer profile</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <p className="text-sm text-muted-foreground">
-                Note: Creating a new writer requires user authentication setup. This feature needs to be implemented with proper user creation flow.
-              </p>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Full Name *</Label>
+                  <Input
+                    value={formData.full_name}
+                    onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Full Name (Arabic)</Label>
+                  <Input
+                    value={formData.full_name_arabic}
+                    onChange={(e) => setFormData({ ...formData, full_name_arabic: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Bio</Label>
+                <Textarea
+                  value={formData.bio}
+                  onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                  rows={3}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Bio (Arabic)</Label>
+                <Textarea
+                  value={formData.bio_arabic}
+                  onChange={(e) => setFormData({ ...formData, bio_arabic: e.target.value })}
+                  rows={3}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Specializations (comma-separated)</Label>
+                <Input
+                  value={formData.specializations}
+                  onChange={(e) => setFormData({ ...formData, specializations: e.target.value })}
+                  placeholder="wellness, yoga, meditation"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Instagram</Label>
+                  <Input
+                    value={formData.instagram}
+                    onChange={(e) => setFormData({ ...formData, instagram: e.target.value })}
+                    placeholder="https://instagram.com/..."
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Twitter</Label>
+                  <Input
+                    value={formData.twitter}
+                    onChange={(e) => setFormData({ ...formData, twitter: e.target.value })}
+                    placeholder="https://twitter.com/..."
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>LinkedIn</Label>
+                  <Input
+                    value={formData.linkedin}
+                    onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })}
+                    placeholder="https://linkedin.com/..."
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Blog Website</Label>
+                  <Input
+                    value={formData.blog_website}
+                    onChange={(e) => setFormData({ ...formData, blog_website: e.target.value })}
+                    placeholder="https://..."
+                  />
+                </div>
+              </div>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>

@@ -211,11 +211,54 @@ const AdminVendors = () => {
   };
 
   const handleCreateVendor = async () => {
-    toast({
-      title: 'Info',
-      description: 'Creating new vendor requires user authentication setup',
-    });
-    setCreateDialogOpen(false);
+    try {
+      if (!formData.business_name || !formData.contact_email || !formData.contact_person_name) {
+        toast({
+          title: 'Error',
+          description: 'Business name, contact email, and contact person are required',
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      const tempPassword = Math.random().toString(36).slice(-8) + 'A1!';
+
+      const { error } = await supabase.functions.invoke('create-user', {
+        body: {
+          email: formData.contact_email,
+          password: tempPassword,
+          role: 'vendor',
+          profileData: {
+            business_name: formData.business_name,
+            business_category: formData.business_category,
+            business_description: formData.business_description,
+            business_address: formData.business_address,
+            city: formData.city,
+            contact_person_name: formData.contact_person_name,
+            contact_phone: formData.contact_phone,
+            registration_number: formData.registration_number,
+            website: formData.website,
+          },
+        },
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: 'Success',
+        description: 'Vendor created successfully',
+      });
+
+      setCreateDialogOpen(false);
+      loadVendors();
+    } catch (error) {
+      console.error('Error creating vendor:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to create vendor',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleToggleActive = async (vendor: any) => {
@@ -533,15 +576,86 @@ const AdminVendors = () => {
 
         {/* Create Dialog */}
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
-          <DialogContent>
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create New Vendor</DialogTitle>
               <DialogDescription>Add a new vendor profile</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <p className="text-sm text-muted-foreground">
-                Note: Creating a new vendor requires authentication setup. This feature needs to be implemented with proper user creation flow.
-              </p>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Business Name *</Label>
+                  <Input
+                    value={formData.business_name}
+                    onChange={(e) => setFormData({ ...formData, business_name: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Business Category *</Label>
+                  <Input
+                    value={formData.business_category}
+                    onChange={(e) => setFormData({ ...formData, business_category: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Contact Person *</Label>
+                  <Input
+                    value={formData.contact_person_name}
+                    onChange={(e) => setFormData({ ...formData, contact_person_name: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Contact Email *</Label>
+                  <Input
+                    type="email"
+                    value={formData.contact_email}
+                    onChange={(e) => setFormData({ ...formData, contact_email: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Contact Phone *</Label>
+                  <Input
+                    value={formData.contact_phone}
+                    onChange={(e) => setFormData({ ...formData, contact_phone: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Registration Number *</Label>
+                  <Input
+                    value={formData.registration_number}
+                    onChange={(e) => setFormData({ ...formData, registration_number: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>City *</Label>
+                  <Input
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Website</Label>
+                  <Input
+                    value={formData.website}
+                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Business Address *</Label>
+                <Input
+                  value={formData.business_address}
+                  onChange={(e) => setFormData({ ...formData, business_address: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Business Description</Label>
+                <Textarea
+                  value={formData.business_description}
+                  onChange={(e) => setFormData({ ...formData, business_description: e.target.value })}
+                  rows={3}
+                />
+              </div>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
