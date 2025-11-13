@@ -12,12 +12,14 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { UserPlus, Edit, Trash2 } from 'lucide-react';
+import { UserPlus, Edit, Trash2, Mail } from 'lucide-react';
+import { InviteDialog } from '@/components/admin/InviteDialog';
 
 const AdminClients = () => {
   const [clients, setClients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState<any>(null);
@@ -207,10 +209,16 @@ const AdminClients = () => {
             <h1 className="text-4xl font-bold mb-2">Client Management</h1>
             <p className="text-muted-foreground">View and manage registered clients</p>
           </div>
-          <Button onClick={handleCreate} className="gap-2">
-            <UserPlus className="h-4 w-4" />
-            Create New Client
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={() => setInviteDialogOpen(true)} variant="outline" className="gap-2">
+              <Mail className="h-4 w-4" />
+              Send Invitation
+            </Button>
+            <Button onClick={handleCreate} className="gap-2">
+              <UserPlus className="h-4 w-4" />
+              Create New Client
+            </Button>
+          </div>
         </div>
 
         <Card>
@@ -388,6 +396,14 @@ const AdminClients = () => {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        {/* Invite Dialog */}
+        <InviteDialog
+          open={inviteDialogOpen}
+          onOpenChange={setInviteDialogOpen}
+          role="client"
+          onInviteSent={loadClients}
+        />
       </div>
     </AdminLayout>
   );

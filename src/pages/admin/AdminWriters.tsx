@@ -13,7 +13,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { Check, X, Edit, Trash2, UserPlus } from 'lucide-react';
+import { Check, X, Edit, Trash2, UserPlus, Mail } from 'lucide-react';
+import { InviteDialog } from '@/components/admin/InviteDialog';
 
 const AdminWriters = () => {
   const [writers, setWriters] = useState<any[]>([]);
@@ -22,6 +23,7 @@ const AdminWriters = () => {
   const [rejectedWriters, setRejectedWriters] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedWriter, setSelectedWriter] = useState<any>(null);
@@ -366,10 +368,16 @@ const AdminWriters = () => {
             <h1 className="text-4xl font-bold mb-2">Writer Management</h1>
             <p className="text-muted-foreground">Review and manage writer applications</p>
           </div>
-          <Button onClick={handleCreate} className="gap-2">
-            <UserPlus className="h-4 w-4" />
-            Create New Writer
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={() => setInviteDialogOpen(true)} variant="outline" className="gap-2">
+              <Mail className="h-4 w-4" />
+              Send Invitation
+            </Button>
+            <Button onClick={handleCreate} className="gap-2">
+              <UserPlus className="h-4 w-4" />
+              Create New Writer
+            </Button>
+          </div>
         </div>
 
         <Card>
@@ -550,6 +558,14 @@ const AdminWriters = () => {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        {/* Invite Dialog */}
+        <InviteDialog
+          open={inviteDialogOpen}
+          onOpenChange={setInviteDialogOpen}
+          role="writer"
+          onInviteSent={loadWriters}
+        />
       </div>
     </AdminLayout>
   );

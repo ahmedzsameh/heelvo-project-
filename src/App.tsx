@@ -19,6 +19,7 @@ import Join from "./pages/Join";
 import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
+import InvitationAccept from "./pages/InvitationAccept";
 import AdminClients from "./pages/admin/AdminClients";
 import AdminVendors from "./pages/admin/AdminVendors";
 import AdminWriters from "./pages/admin/AdminWriters";
@@ -60,6 +61,7 @@ const App = () => (
           <Route path="/premium" element={<ClientRoute><Premium /></ClientRoute>} />
           <Route path="/join" element={<ClientRoute><Join /></ClientRoute>} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/invitation/accept" element={<InvitationAccept />} />
           <Route path="/profile" element={
             <ProtectedRoute>
               <Profile />
