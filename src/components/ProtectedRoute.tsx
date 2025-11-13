@@ -80,7 +80,10 @@ export const ProtectedRoute = ({
         await supabase.auth.signOut();
         window.location.href = '/';
       };
-
+      const handleSwitchAccount = async () => {
+        await supabase.auth.signOut();
+        window.location.href = '/auth';
+      };
       return (
         <div className="min-h-screen flex flex-col">
           <Header />
@@ -94,6 +97,12 @@ export const ProtectedRoute = ({
               <a href="/" className="text-primary hover:underline">
                 Return to Home
               </a>
+              <button
+                onClick={handleSwitchAccount}
+                className="text-primary hover:underline"
+              >
+                Switch Account
+              </button>
               <button 
                 onClick={handleSignOut}
                 className="text-destructive hover:underline"
@@ -112,7 +121,10 @@ export const ProtectedRoute = ({
         await supabase.auth.signOut();
         window.location.href = '/';
       };
-
+      const handleSwitchAccount = async () => {
+        await supabase.auth.signOut();
+        window.location.href = '/auth';
+      };
       return (
         <div className="min-h-screen flex flex-col">
           <Header />
@@ -125,6 +137,12 @@ export const ProtectedRoute = ({
               <a href="/" className="text-primary hover:underline">
                 Return to Home
               </a>
+              <button
+                onClick={handleSwitchAccount}
+                className="text-primary hover:underline"
+              >
+                Switch Account
+              </button>
               <button 
                 onClick={handleSignOut}
                 className="text-destructive hover:underline"
