@@ -15,11 +15,14 @@ import VendorLayout from '@/components/vendor/VendorLayout';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useFileUpload } from '@/hooks/useFileUpload';
+import { FileUpload } from '@/components/ui/file-upload';
 
 const VendorEditCoupon = () => {
   const navigate = useNavigate();
   const { couponId } = useParams();
   const { toast } = useToast();
+  const { uploadFile, uploading: fileUploading } = useFileUpload();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [vendorId, setVendorId] = useState<string | null>(null);
@@ -114,6 +117,11 @@ const VendorEditCoupon = () => {
       code += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     setCode(code);
+  };
+
+  const handleCoverImageUpload = async (file: File) => {
+    const url = await uploadFile(file, 'images');
+    if (url) setCoverImage(url);
   };
 
   const handleSave = async () => {
@@ -314,14 +322,15 @@ const VendorEditCoupon = () => {
             {/* Cover Image */}
             <div className="space-y-2">
               <Label>Cover Image</Label>
-              <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground mb-2">Click to upload image</p>
-                <Button variant="outline" size="sm">
-                  <Upload className="h-4 w-4 mr-2" />
-                  Upload Image
-                </Button>
-              </div>
+              <FileUpload
+                onFileSelect={handleCoverImageUpload}
+                accept="image/*"
+                uploading={fileUploading}
+                currentFile={coverImage}
+                onRemove={() => setCoverImage('')}
+                label="Upload Image"
+                description="Click to upload coupon cover image"
+              />
             </div>
 
             {/* Description Fields */}

@@ -15,11 +15,14 @@ import VendorLayout from '@/components/vendor/VendorLayout';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useFileUpload } from '@/hooks/useFileUpload';
+import { FileUpload } from '@/components/ui/file-upload';
 
 const VendorEditEvent = () => {
   const navigate = useNavigate();
   const { eventId } = useParams();
   const { toast } = useToast();
+  const { uploadFile, uploading: fileUploading } = useFileUpload();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [vendorId, setVendorId] = useState<string | null>(null);
@@ -230,6 +233,16 @@ const VendorEditEvent = () => {
     }
   };
 
+  const handleEventImageUpload = async (file: File) => {
+    const url = await uploadFile(file, 'images');
+    if (url) setEventImage(url);
+  };
+
+  const handleBrochureUpload = async (file: File) => {
+    const url = await uploadFile(file, 'brochures');
+    if (url) setBrochure(url);
+  };
+
   if (loading) {
     return (
       <VendorLayout>
@@ -308,36 +321,35 @@ const VendorEditEvent = () => {
             {/* Event Image */}
             <div className="space-y-2">
               <Label>Event Image</Label>
-              <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground mb-2">Upload Event Image for your event</p>
-                <Button variant="outline" size="sm">
-                  <Upload className="h-4 w-4 mr-2" />
-                  Upload Event Image
-                </Button>
-              </div>
+              <FileUpload
+                onFileSelect={handleEventImageUpload}
+                accept="image/*"
+                uploading={fileUploading}
+                currentFile={eventImage}
+                onRemove={() => setEventImage('')}
+                label="Upload Event Image"
+                description="Upload Event Image for your event"
+              />
             </div>
 
             {/* Additional Images */}
             <div className="space-y-2">
               <Label>Additional Images</Label>
-              <Button variant="outline" size="sm">
-                <Upload className="h-4 w-4 mr-2" />
-                Add Images
-              </Button>
+              <p className="text-xs text-muted-foreground">You can add multiple images for your event</p>
             </div>
 
             {/* Event Brochure (PDF) */}
             <div className="space-y-2">
               <Label>Event Brochure (PDF)</Label>
-              <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground mb-2">Upload PDF Brochure</p>
-                <Button variant="outline" size="sm">
-                  <Upload className="h-4 w-4 mr-2" />
-                  Upload PDF Brochure
-                </Button>
-              </div>
+              <FileUpload
+                onFileSelect={handleBrochureUpload}
+                accept=".pdf"
+                uploading={fileUploading}
+                currentFile={brochure}
+                onRemove={() => setBrochure('')}
+                label="Upload PDF Brochure"
+                description="Upload PDF brochure for your event"
+              />
             </div>
 
             {/* Date and Time */}

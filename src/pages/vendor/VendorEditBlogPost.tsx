@@ -12,11 +12,14 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Upload, FileText, Plus, X } from 'lucide-react';
 import VendorLayout from '@/components/vendor/VendorLayout';
 import { useToast } from '@/hooks/use-toast';
+import { useFileUpload } from '@/hooks/useFileUpload';
+import { FileUpload } from '@/components/ui/file-upload';
 
 const VendorEditBlogPost = () => {
   const navigate = useNavigate();
   const { postId } = useParams();
   const { toast } = useToast();
+  const { uploadFile, uploading: fileUploading } = useFileUpload();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [vendorId, setVendorId] = useState<string | null>(null);
@@ -123,6 +126,11 @@ const VendorEditBlogPost = () => {
 
   const removeTag = (tagToRemove: string) => {
     setTags(tags.filter(tag => tag !== tagToRemove));
+  };
+
+  const handleFeaturedImageUpload = async (file: File) => {
+    const url = await uploadFile(file, 'images');
+    if (url) setFeaturedImage(url);
   };
 
   const handleSave = async () => {
@@ -322,17 +330,18 @@ const VendorEditBlogPost = () => {
             {/* Featured Image */}
             <div className="space-y-2">
               <Label>Featured Image</Label>
-              <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground mb-2">Upload a featured image for your article (Image is 1:1 Ratio)</p>
-                <Button variant="outline" size="sm">
-                  <Upload className="h-4 w-4 mr-2" />
-                  Upload Featured Image
-                </Button>
-                <p className="text-xs text-muted-foreground mt-2">
-                  Or create custom URL here (e.g., https://urlwebapp.com/image.png)
-                </p>
-              </div>
+              <FileUpload
+                onFileSelect={handleFeaturedImageUpload}
+                accept="image/*"
+                uploading={fileUploading}
+                currentFile={featuredImage}
+                onRemove={() => setFeaturedImage('')}
+                label="Upload Featured Image"
+                description="Upload a featured image for your article (Image is 1:1 Ratio)"
+              />
+              <p className="text-xs text-muted-foreground mt-2">
+                Or create custom URL here (e.g., https://urlwebapp.com/image.png)
+              </p>
             </div>
 
             {/* Additional Images */}

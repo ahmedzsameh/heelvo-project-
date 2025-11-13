@@ -8,9 +8,11 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
-import { MapPin, Phone, Mail, Upload, Eye, EyeOff, Plus, X } from 'lucide-react';
+import { MapPin, Phone, Mail, Eye, EyeOff, Plus, X } from 'lucide-react';
 import VendorLayout from '@/components/vendor/VendorLayout';
 import { useToast } from '@/hooks/use-toast';
+import { useFileUpload } from '@/hooks/useFileUpload';
+import { FileUpload } from '@/components/ui/file-upload';
 
 interface Location {
   id: string;
@@ -23,6 +25,7 @@ interface Location {
 const VendorEditStore = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { uploadFile, uploading } = useFileUpload();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showPin, setShowPin] = useState(false);
@@ -36,6 +39,9 @@ const VendorEditStore = () => {
   const [contactPhone, setContactPhone] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [website, setWebsite] = useState('');
+  const [logo, setLogo] = useState('');
+  const [bannerImage, setBannerImage] = useState('');
+  const [tradeLicense, setTradeLicense] = useState('');
   const [locations, setLocations] = useState<Location[]>([
     { id: '1', name: '', name_arabic: '', phone: '', address: '' }
   ]);
@@ -131,6 +137,21 @@ const VendorEditStore = () => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleLogoUpload = async (file: File) => {
+    const url = await uploadFile(file, 'images');
+    if (url) setLogo(url);
+  };
+
+  const handleBannerUpload = async (file: File) => {
+    const url = await uploadFile(file, 'images');
+    if (url) setBannerImage(url);
+  };
+
+  const handleLicenseUpload = async (file: File) => {
+    const url = await uploadFile(file, 'documents');
+    if (url) setTradeLicense(url);
   };
 
   const addLocation = () => {
@@ -351,39 +372,41 @@ const VendorEditStore = () => {
           </CardContent>
         </Card>
 
-        {/* Manage Branding */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Manage Branding</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Logo & Branding</Label>
-                <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                  <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground mb-2">Upload Company Logo</p>
-                  <Button variant="outline" size="sm">
-                    <Upload className="h-4 w-4 mr-2" />
-                    Upload Image
-                  </Button>
+            {/* Manage Branding */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Manage Branding</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Logo & Branding</Label>
+                    <FileUpload
+                      onFileSelect={handleLogoUpload}
+                      accept="image/*"
+                      uploading={uploading}
+                      currentFile={logo}
+                      onRemove={() => setLogo('')}
+                      label="Upload Company Logo"
+                      description="Upload your company logo"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label>Banner Image</Label>
+                    <FileUpload
+                      onFileSelect={handleBannerUpload}
+                      accept="image/*"
+                      uploading={uploading}
+                      currentFile={bannerImage}
+                      onRemove={() => setBannerImage('')}
+                      label="Upload Cover Image"
+                      description="Upload a cover/banner image"
+                    />
+                  </div>
                 </div>
-              </div>
-              
-              <div className="space-y-2">
-                <Label>Banner Image</Label>
-                <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                  <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground mb-2">Upload Cover Image</p>
-                  <Button variant="outline" size="sm">
-                    <Upload className="h-4 w-4 mr-2" />
-                    Upload Image
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
 
         {/* Store Settings */}
         <Card>
@@ -416,25 +439,26 @@ const VendorEditStore = () => {
           </CardContent>
         </Card>
 
-        {/* Trade License */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Trade License</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              <Label>Upload License</Label>
-              <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground mb-2">Upload your trade license document</p>
-                <Button variant="outline" size="sm">
-                  <Upload className="h-4 w-4 mr-2" />
-                  Upload License
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            {/* Trade License */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Trade License</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  <Label>Upload License</Label>
+                  <FileUpload
+                    onFileSelect={handleLicenseUpload}
+                    accept=".pdf,.doc,.docx,image/*"
+                    uploading={uploading}
+                    currentFile={tradeLicense}
+                    onRemove={() => setTradeLicense('')}
+                    label="Upload License"
+                    description="Upload your trade license document"
+                  />
+                </div>
+              </CardContent>
+            </Card>
 
         {/* Social Media */}
         <Card>
