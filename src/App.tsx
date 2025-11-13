@@ -32,6 +32,7 @@ import VendorEditBlogPost from "./pages/vendor/VendorEditBlogPost";
 import WriterPanel from "./pages/WriterPanel";
 import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { ClientRoute } from "./components/ClientRoute";
 
 const queryClient = new QueryClient();
 
@@ -43,18 +44,18 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
-          <Route path="/stores" element={<Stores />} />
-          <Route path="/stores/:storeName" element={<StoreDetails />} />
-          <Route path="/offers" element={<Offers />} />
-          <Route path="/coupons" element={<Coupons />} />
-          <Route path="/events" element={<Events />} />
-          <Route path="/events/:eventId" element={<EventDetails />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:blogId" element={<BlogDetails />} />
-          <Route path="/news" element={<News />} />
-          <Route path="/news/:newsId" element={<NewsDetails />} />
-          <Route path="/premium" element={<Premium />} />
-          <Route path="/join" element={<Join />} />
+          <Route path="/stores" element={<ClientRoute><Stores /></ClientRoute>} />
+          <Route path="/stores/:storeName" element={<ClientRoute><StoreDetails /></ClientRoute>} />
+          <Route path="/offers" element={<ClientRoute><Offers /></ClientRoute>} />
+          <Route path="/coupons" element={<ClientRoute><Coupons /></ClientRoute>} />
+          <Route path="/events" element={<ClientRoute><Events /></ClientRoute>} />
+          <Route path="/events/:eventId" element={<ClientRoute><EventDetails /></ClientRoute>} />
+          <Route path="/blog" element={<ClientRoute><Blog /></ClientRoute>} />
+          <Route path="/blog/:blogId" element={<ClientRoute><BlogDetails /></ClientRoute>} />
+          <Route path="/news" element={<ClientRoute><News /></ClientRoute>} />
+          <Route path="/news/:newsId" element={<ClientRoute><NewsDetails /></ClientRoute>} />
+          <Route path="/premium" element={<ClientRoute><Premium /></ClientRoute>} />
+          <Route path="/join" element={<ClientRoute><Join /></ClientRoute>} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/profile" element={
             <ProtectedRoute>

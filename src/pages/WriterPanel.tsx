@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import WriterLayout from '@/components/writer/WriterLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PenTool, Globe, Twitter, Instagram, Linkedin } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
@@ -39,32 +38,27 @@ const WriterPanel = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 flex items-center justify-center">
+      <WriterLayout>
+        <div className="flex items-center justify-center p-8">
           <p className="text-muted-foreground">Loading...</p>
-        </main>
-        <Footer />
-      </div>
+        </div>
+      </WriterLayout>
     );
   }
 
   if (!writerProfile) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 flex items-center justify-center">
+      <WriterLayout>
+        <div className="flex items-center justify-center p-8">
           <p className="text-muted-foreground">No writer profile found</p>
-        </main>
-        <Footer />
-      </div>
+        </div>
+      </WriterLayout>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 container mx-auto px-4 py-8">
+    <WriterLayout>
+      <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-4xl font-bold mb-2">Writer Dashboard</h1>
           <p className="text-muted-foreground">Manage your content and profile</p>
@@ -210,9 +204,8 @@ const WriterPanel = () => {
             </CardContent>
           </Card>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </WriterLayout>
   );
 };
 

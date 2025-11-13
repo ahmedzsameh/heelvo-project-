@@ -37,6 +37,11 @@ const Header = () => {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Hide header completely for admin, vendor, and writer
+  if (role === 'admin' || role === 'vendor' || role === 'writer') {
+    return null;
+  }
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
@@ -47,8 +52,7 @@ const Header = () => {
           <span className="text-sm text-muted-foreground hidden sm:block">Wellness Platform</span>
         </Link>
         
-        {role !== 'vendor' && (
-          <nav className="hidden md:flex items-center space-x-1">
+        <nav className="hidden md:flex items-center space-x-1">
             <Link to="/">
               <Button variant="ghost" size="sm" className="gap-2">
                 <Home className="h-4 w-4" />
@@ -92,37 +96,15 @@ const Header = () => {
               </Button>
             </Link>
           </nav>
-        )}
 
         <div className="flex items-center gap-2">
           {user ? (
-            <>
-              {role === 'admin' && (
-                <>
-                  <AccountSwitcher />
-                  <Link to="/admin">
-                    <Button variant="outline" size="sm" className="gap-2">
-                      <Shield className="h-4 w-4" />
-                      <span className="hidden sm:inline">Admin</span>
-                    </Button>
-                  </Link>
-                </>
-              )}
-              {role === 'writer' && (
-                <Link to="/writer">
-                  <Button variant="outline" size="sm" className="gap-2">
-                    <PenTool className="h-4 w-4" />
-                    <span className="hidden sm:inline">Writer Dashboard</span>
-                  </Button>
-                </Link>
-              )}
-              <Link to="/profile">
-                <Button variant="outline" size="sm" className="gap-2">
-                  <User className="h-4 w-4" />
-                  <span className="hidden sm:inline">Profile</span>
-                </Button>
-              </Link>
-            </>
+            <Link to="/profile">
+              <Button variant="outline" size="sm" className="gap-2">
+                <User className="h-4 w-4" />
+                <span className="hidden sm:inline">Profile</span>
+              </Button>
+            </Link>
           ) : (
             <Link to="/auth">
               <Button variant="outline" size="sm" className="gap-2">

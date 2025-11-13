@@ -59,6 +59,15 @@ export const ProtectedRoute = ({
   // Check role authorization
   if (allowedRoles && allowedRoles.length > 0) {
     if (!role || !allowedRoles.includes(role)) {
+      // Redirect based on user's role
+      if (role === 'admin') {
+        return <Navigate to="/admin" replace />;
+      } else if (role === 'vendor') {
+        return <Navigate to="/vendor" replace />;
+      } else if (role === 'writer') {
+        return <Navigate to="/writer" replace />;
+      }
+      
       return (
         <div className="flex flex-col items-center justify-center min-h-screen p-4">
           <h1 className="text-4xl font-bold text-destructive mb-4">Access Denied</h1>
