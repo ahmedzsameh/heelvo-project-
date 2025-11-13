@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { UserPlus, Edit, Trash2, Mail } from 'lucide-react';
 import { InviteDialog } from '@/components/admin/InviteDialog';
 import { ResendInvitationButton } from '@/components/admin/ResendInvitationButton';
+import { ResetPasswordButton } from '@/components/admin/ResetPasswordButton';
 
 const AdminClients = () => {
   const [clients, setClients] = useState<any[]>([]);
@@ -289,6 +290,11 @@ const AdminClients = () => {
                       <TableCell>{new Date(client.created_at).toLocaleDateString()}</TableCell>
                       <TableCell>
                         <div className="flex gap-2 items-center flex-wrap">
+                          <ResetPasswordButton
+                            userId={client.user_id}
+                            email={client.email || ''}
+                            userName={client.full_name || 'User'}
+                          />
                           <Button
                             size="sm"
                             variant="outline"

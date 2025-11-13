@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Check, X, Edit, Trash2, UserPlus, Mail } from 'lucide-react';
 import { InviteDialog } from '@/components/admin/InviteDialog';
 import { ResendInvitationButton } from '@/components/admin/ResendInvitationButton';
+import { ResetPasswordButton } from '@/components/admin/ResetPasswordButton';
 
 const AdminWriters = () => {
   const [writers, setWriters] = useState<any[]>([]);
@@ -373,11 +374,18 @@ const AdminWriters = () => {
             <TableCell>
               <div className="flex gap-2 items-center flex-wrap">
                 {writer.email && (
-                  <ResendInvitationButton 
-                    email={writer.email}
-                    role="writer"
-                    onResent={loadWriters}
-                  />
+                  <>
+                    <ResendInvitationButton 
+                      email={writer.email}
+                      role="writer"
+                      onResent={loadWriters}
+                    />
+                    <ResetPasswordButton
+                      userId={writer.user_id}
+                      email={writer.email}
+                      userName={writer.full_name}
+                    />
+                  </>
                 )}
                 <Button
                   size="sm"
