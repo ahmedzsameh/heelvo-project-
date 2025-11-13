@@ -55,16 +55,6 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Invalid email address");
     }
 
-    // Check if user already exists in auth system
-    const { data: existingAuthUser, error: authCheckError } = await supabase.auth.admin.listUsers();
-    
-    if (!authCheckError && existingAuthUser) {
-      const userExists = existingAuthUser.users.some(u => u.email === email);
-      if (userExists) {
-        throw new Error("User with this email already exists");
-      }
-    }
-
     // Check for existing pending invitation
     const { data: existingInvitation } = await supabase
       .from("invitations")
