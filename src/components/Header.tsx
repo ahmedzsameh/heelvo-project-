@@ -14,9 +14,13 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User as SupabaseUser } from "@supabase/supabase-js";
 import { UserMenu } from "@/components/UserMenu";
+import { useUserRole } from "@/hooks/useUserRole";
 
 const Header = () => {
   const [user, setUser] = useState<SupabaseUser | null>(null);
+  const { role } = useUserRole();
+  
+  const isSpecialRole = role === 'admin' || role === 'vendor' || role === 'writer';
 
   useEffect(() => {
     // Check current session
@@ -42,7 +46,8 @@ const Header = () => {
           <span className="text-sm text-muted-foreground hidden sm:block">Wellness Platform</span>
         </Link>
         
-        <nav className="hidden md:flex items-center space-x-1">
+        {!isSpecialRole && (
+          <nav className="hidden md:flex items-center space-x-1">
             <Link to="/">
               <Button variant="ghost" size="sm" className="gap-2">
                 <Home className="h-4 w-4" />
@@ -86,8 +91,9 @@ const Header = () => {
               </Button>
             </Link>
           </nav>
+        )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 ml-auto">
           {user ? (
             <UserMenu />
           ) : (
