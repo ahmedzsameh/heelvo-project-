@@ -4,7 +4,8 @@ import {
   Building2, 
   PenTool,
   LogOut,
-  LayoutDashboard
+  LayoutDashboard,
+  Mail
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -26,6 +27,7 @@ const menuItems = [
   { title: 'Clients', url: '/admin/clients', icon: Users },
   { title: 'Vendors', url: '/admin/vendors', icon: Building2 },
   { title: 'Writers', url: '/admin/writers', icon: PenTool },
+  { title: 'Invitations', url: '/admin/invitations', icon: Mail },
 ];
 
 export function AdminSidebar() {

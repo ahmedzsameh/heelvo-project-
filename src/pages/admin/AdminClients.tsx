@@ -14,6 +14,7 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { UserPlus, Edit, Trash2, Mail } from 'lucide-react';
 import { InviteDialog } from '@/components/admin/InviteDialog';
+import { ResendInvitationButton } from '@/components/admin/ResendInvitationButton';
 
 const AdminClients = () => {
   const [clients, setClients] = useState<any[]>([]);
@@ -44,11 +45,26 @@ const AdminClients = () => {
       setLoading(true);
       const { data: clientProfiles, error } = await supabase
         .from('client_profiles')
-        .select('*')
+        .select(`
+          *,
+          profiles!inner(display_name)
+        `)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setClients(clientProfiles || []);
+      
+      // Get user emails
+      const clientsWithEmails = await Promise.all(
+        (clientProfiles || []).map(async (client) => {
+          const { data: { user } } = await supabase.auth.admin.getUserById(client.user_id);
+          return {
+            ...client,
+            email: user?.email || null
+          };
+        })
+      );
+      
+      setClients(clientsWithEmails);
     } catch (error) {
       console.error('Error loading clients:', error);
       toast({
@@ -254,7 +270,14 @@ const AdminClients = () => {
                       </TableCell>
                       <TableCell>{new Date(client.created_at).toLocaleDateString()}</TableCell>
                       <TableCell>
-                        <div className="flex gap-2 items-center">
+                        <div className="flex gap-2 items-center flex-wrap">
+                          {client.email && (
+                            <ResendInvitationButton 
+                              email={client.email}
+                              role="client"
+                              onResent={loadClients}
+                            />
+                          )}
                           <Button
                             size="sm"
                             variant="outline"

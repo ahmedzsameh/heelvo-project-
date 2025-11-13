@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { Check, X, Edit, Trash2, UserPlus, Mail } from 'lucide-react';
 import { InviteDialog } from '@/components/admin/InviteDialog';
+import { ResendInvitationButton } from '@/components/admin/ResendInvitationButton';
 
 const AdminVendors = () => {
   const [vendors, setVendors] = useState<any[]>([]);
@@ -56,10 +57,21 @@ const AdminVendors = () => {
 
       if (error) throw error;
 
-      setVendors(vendorsData || []);
-      setPendingVendors(vendorsData?.filter(v => v.approval_status === 'pending') || []);
-      setApprovedVendors(vendorsData?.filter(v => v.approval_status === 'approved') || []);
-      setRejectedVendors(vendorsData?.filter(v => v.approval_status === 'rejected') || []);
+      // Get user emails
+      const vendorsWithEmails = await Promise.all(
+        (vendorsData || []).map(async (vendor) => {
+          const { data: { user } } = await supabase.auth.admin.getUserById(vendor.user_id);
+          return {
+            ...vendor,
+            email: user?.email || vendor.contact_email
+          };
+        })
+      );
+
+      setVendors(vendorsWithEmails);
+      setPendingVendors(vendorsWithEmails?.filter(v => v.approval_status === 'pending') || []);
+      setApprovedVendors(vendorsWithEmails?.filter(v => v.approval_status === 'approved') || []);
+      setRejectedVendors(vendorsWithEmails?.filter(v => v.approval_status === 'rejected') || []);
     } catch (error) {
       console.error('Error loading vendors:', error);
       toast({
@@ -307,6 +319,13 @@ const AdminVendors = () => {
             </TableCell>
             <TableCell>
               <div className="flex gap-2 items-center flex-wrap">
+                {vendor.email && (
+                  <ResendInvitationButton 
+                    email={vendor.email}
+                    role="vendor"
+                    onResent={loadVendors}
+                  />
+                )}
                 <Button
                   size="sm"
                   variant="outline"

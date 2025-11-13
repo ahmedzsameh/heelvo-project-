@@ -23,6 +23,7 @@ import InvitationAccept from "./pages/InvitationAccept";
 import AdminClients from "./pages/admin/AdminClients";
 import AdminVendors from "./pages/admin/AdminVendors";
 import AdminWriters from "./pages/admin/AdminWriters";
+import AdminInvitations from "./pages/admin/AdminInvitations";
 import VendorDashboard from "./pages/vendor/VendorDashboard";
 import VendorMyStore from "./pages/vendor/VendorMyStore";
 import VendorEditStore from "./pages/vendor/VendorEditStore";
@@ -85,6 +86,11 @@ const App = () => (
           <Route path="/admin/writers" element={
             <ProtectedRoute allowedRoles={['admin']}>
               <AdminWriters />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/invitations" element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminInvitations />
             </ProtectedRoute>
           } />
         <Route path="/vendor" element={

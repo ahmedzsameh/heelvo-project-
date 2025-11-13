@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { Check, X, Edit, Trash2, UserPlus, Mail } from 'lucide-react';
 import { InviteDialog } from '@/components/admin/InviteDialog';
+import { ResendInvitationButton } from '@/components/admin/ResendInvitationButton';
 
 const AdminWriters = () => {
   const [writers, setWriters] = useState<any[]>([]);
@@ -55,10 +56,21 @@ const AdminWriters = () => {
 
       if (error) throw error;
 
-      setWriters(writersData || []);
-      setPendingWriters(writersData?.filter(w => w.approval_status === 'pending') || []);
-      setApprovedWriters(writersData?.filter(w => w.approval_status === 'approved') || []);
-      setRejectedWriters(writersData?.filter(w => w.approval_status === 'rejected') || []);
+      // Get user emails
+      const writersWithEmails = await Promise.all(
+        (writersData || []).map(async (writer) => {
+          const { data: { user } } = await supabase.auth.admin.getUserById(writer.user_id);
+          return {
+            ...writer,
+            email: user?.email || null
+          };
+        })
+      );
+
+      setWriters(writersWithEmails);
+      setPendingWriters(writersWithEmails?.filter(w => w.approval_status === 'pending') || []);
+      setApprovedWriters(writersWithEmails?.filter(w => w.approval_status === 'approved') || []);
+      setRejectedWriters(writersWithEmails?.filter(w => w.approval_status === 'rejected') || []);
     } catch (error) {
       console.error('Error loading writers:', error);
       toast({
@@ -316,6 +328,13 @@ const AdminWriters = () => {
             </TableCell>
             <TableCell>
               <div className="flex gap-2 items-center flex-wrap">
+                {writer.email && (
+                  <ResendInvitationButton 
+                    email={writer.email}
+                    role="writer"
+                    onResent={loadWriters}
+                  />
+                )}
                 <Button
                   size="sm"
                   variant="outline"
