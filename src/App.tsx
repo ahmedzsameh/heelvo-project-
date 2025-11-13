@@ -17,6 +17,7 @@ import NewsDetails from "./pages/NewsDetails";
 import Premium from "./pages/Premium";
 import Join from "./pages/Join";
 import Auth from "./pages/Auth";
+import ResetPassword from "./pages/ResetPassword";
 import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
 import InvitationAccept from "./pages/InvitationAccept";
@@ -62,6 +63,7 @@ const App = () => (
           <Route path="/premium" element={<ClientRoute><Premium /></ClientRoute>} />
           <Route path="/join" element={<ClientRoute><Join /></ClientRoute>} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/invitation/accept" element={<InvitationAccept />} />
           <Route path="/profile" element={
             <ProtectedRoute>

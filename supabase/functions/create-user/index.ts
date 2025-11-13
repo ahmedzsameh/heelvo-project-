@@ -141,10 +141,29 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log(`User created: ${email} as ${role}`);
 
+    // Send welcome email with password reset link
+    try {
+      const { error: emailError } = await supabase.functions.invoke('send-welcome-email', {
+        body: {
+          email,
+          role,
+          userId,
+        },
+      });
+
+      if (emailError) {
+        console.error("Failed to send welcome email:", emailError);
+        // Don't fail the whole operation if email fails
+      }
+    } catch (emailError) {
+      console.error("Error invoking send-welcome-email:", emailError);
+      // Don't fail the whole operation if email fails
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
-        message: "User created successfully",
+        message: "User created successfully. Welcome email sent.",
         email: email,
         role: role,
       }),

@@ -324,6 +324,14 @@ const Auth = () => {
                         required
                       />
                     </div>
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="px-0 text-sm"
+                      onClick={() => navigate("/reset-password")}
+                    >
+                      Forgot password?
+                    </Button>
                     <Button type="submit" className="w-full" disabled={loading}>
                       {loading ? (
                         <>
