@@ -98,9 +98,31 @@ const handler = async (req: Request): Promise<Response> => {
       });
 
       if (emailError) {
+        // Log failed email
+        await supabase.from('email_logs').insert({
+          email_type: 'password_reset',
+          recipient_email: email,
+          status: 'failed',
+          error_message: emailError.message || 'Unknown error',
+          sent_by_user_id: adminUser.id,
+          function_name: 'admin-reset-password',
+          metadata: { userId, role }
+        });
+        
         console.error("Error sending password reset email:", emailError);
         throw emailError;
       }
+
+      // Log successful email
+      await supabase.from('email_logs').insert({
+        email_type: 'password_reset',
+        recipient_email: email,
+        resend_email_id: data?.id,
+        status: 'sent',
+        sent_by_user_id: adminUser.id,
+        function_name: 'admin-reset-password',
+        metadata: { userId, role }
+      });
 
       console.log(`Password reset email successfully sent to ${email} by admin ${adminUser.email}. Email ID: ${data?.id}`);
     } catch (emailError: any) {

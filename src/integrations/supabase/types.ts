@@ -216,6 +216,54 @@ export type Database = {
           },
         ]
       }
+      email_logs: {
+        Row: {
+          created_at: string
+          delivered_at: string | null
+          email_type: string
+          error_message: string | null
+          function_name: string
+          id: string
+          metadata: Json | null
+          recipient_email: string
+          resend_email_id: string | null
+          sent_at: string
+          sent_by_user_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          delivered_at?: string | null
+          email_type: string
+          error_message?: string | null
+          function_name: string
+          id?: string
+          metadata?: Json | null
+          recipient_email: string
+          resend_email_id?: string | null
+          sent_at?: string
+          sent_by_user_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          delivered_at?: string | null
+          email_type?: string
+          error_message?: string | null
+          function_name?: string
+          id?: string
+          metadata?: Json | null
+          recipient_email?: string
+          resend_email_id?: string | null
+          sent_at?: string
+          sent_by_user_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       event_registrations: {
         Row: {
           event_id: string

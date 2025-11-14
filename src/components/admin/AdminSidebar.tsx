@@ -5,7 +5,8 @@ import {
   PenTool,
   LogOut,
   LayoutDashboard,
-  Mail
+  Mail,
+  BarChart3
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -28,6 +29,7 @@ const menuItems = [
   { title: 'Vendors', url: '/admin/vendors', icon: Building2 },
   { title: 'Writers', url: '/admin/writers', icon: PenTool },
   { title: 'Invitations', url: '/admin/invitations', icon: Mail },
+  { title: 'Email Logs', url: '/admin/email-logs', icon: BarChart3 },
 ];
 
 export function AdminSidebar() {
