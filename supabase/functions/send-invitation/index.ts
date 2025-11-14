@@ -219,7 +219,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send invitation email using Resend
     try {
-      const { error: emailError } = await resend.emails.send({
+      const { data, error: emailError } = await resend.emails.send({
         from: 'Wellness Platform <onboarding@resend.dev>',
         to: [email],
         subject: `You're invited to join as a ${roleLabels[role]}`,
@@ -227,11 +227,33 @@ const handler = async (req: Request): Promise<Response> => {
       });
 
       if (emailError) {
+        // Log failed email
+        await supabase.from('email_logs').insert({
+          email_type: 'invitation',
+          recipient_email: email,
+          status: 'failed',
+          error_message: emailError.message || 'Unknown error',
+          sent_by_user_id: user.id,
+          function_name: 'send-invitation',
+          metadata: { role, invitationId: invitation.id }
+        });
+        
         console.error("Error sending email:", emailError);
         throw emailError;
       }
 
-      console.log(`Invitation email successfully sent to ${email} for role ${role}`);
+      // Log successful email
+      await supabase.from('email_logs').insert({
+        email_type: 'invitation',
+        recipient_email: email,
+        resend_email_id: data?.id,
+        status: 'sent',
+        sent_by_user_id: user.id,
+        function_name: 'send-invitation',
+        metadata: { role, invitationId: invitation.id }
+      });
+
+      console.log(`Invitation email successfully sent to ${email} for role ${role}. Email ID: ${data?.id}`);
     } catch (emailError: any) {
       console.error("Failed to send invitation email:", emailError);
       throw new Error(`Failed to send invitation email: ${emailError.message}`);

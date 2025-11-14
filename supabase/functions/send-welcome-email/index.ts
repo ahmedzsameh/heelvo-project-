@@ -58,6 +58,7 @@ const handler = async (req: Request): Promise<Response> => {
     );
 
     // Send email
+    let emailLogId = null;
     try {
       const { data, error: emailError } = await resend.emails.send({
         from: "Wellness Platform <onboarding@resend.dev>",
@@ -67,11 +68,32 @@ const handler = async (req: Request): Promise<Response> => {
       });
 
       if (emailError) {
+        // Log failed email
+        await supabase.from('email_logs').insert({
+          email_type: 'welcome',
+          recipient_email: email,
+          status: 'failed',
+          error_message: emailError.message || 'Unknown error',
+          function_name: 'send-welcome-email',
+          metadata: { role, userId }
+        });
+        
         console.error("Error sending welcome email:", emailError);
         throw emailError;
       }
 
-      console.log(`Welcome email successfully sent to ${email}. Email ID: ${data?.id}`);
+      // Log successful email
+      const { data: logData } = await supabase.from('email_logs').insert({
+        email_type: 'welcome',
+        recipient_email: email,
+        resend_email_id: data?.id,
+        status: 'sent',
+        function_name: 'send-welcome-email',
+        metadata: { role, userId }
+      }).select().single();
+      
+      emailLogId = logData?.id;
+      console.log(`Welcome email successfully sent to ${email}. Email ID: ${data?.id}, Log ID: ${emailLogId}`);
     } catch (emailError: any) {
       console.error("Failed to send welcome email:", emailError);
       throw new Error(`Failed to send welcome email: ${emailError.message}`);
