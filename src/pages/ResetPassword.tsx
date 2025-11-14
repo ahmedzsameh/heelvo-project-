@@ -30,14 +30,20 @@ const ResetPassword = () => {
       return;
     }
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
+    try {
+      const { error } = await supabase.functions.invoke('forgot-password', {
+        body: { email },
+      });
 
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success("Password reset email sent! Check your inbox.");
+      if (error) {
+        console.error("Error sending reset email:", error);
+        toast.error("Failed to send password reset email");
+      } else {
+        toast.success("Password reset email sent! Check your inbox.");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      toast.error("Failed to send password reset email");
     }
 
     setLoading(false);
