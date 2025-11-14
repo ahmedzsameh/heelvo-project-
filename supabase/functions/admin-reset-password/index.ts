@@ -89,19 +89,24 @@ const handler = async (req: Request): Promise<Response> => {
     );
 
     // Send email
-    const { error: emailError } = await resend.emails.send({
-      from: "Wellness Platform <onboarding@resend.dev>",
-      to: [email],
-      subject: "Password Reset Request",
-      html,
-    });
+    try {
+      const { data, error: emailError } = await resend.emails.send({
+        from: "Wellness Platform <onboarding@resend.dev>",
+        to: [email],
+        subject: "Password Reset Request",
+        html,
+      });
 
-    if (emailError) {
-      console.error("Error sending email:", emailError);
-      throw new Error("Failed to send password reset email");
+      if (emailError) {
+        console.error("Error sending password reset email:", emailError);
+        throw emailError;
+      }
+
+      console.log(`Password reset email successfully sent to ${email} by admin ${adminUser.email}. Email ID: ${data?.id}`);
+    } catch (emailError: any) {
+      console.error("Failed to send password reset email:", emailError);
+      throw new Error(`Failed to send password reset email: ${emailError.message}`);
     }
-
-    console.log(`Password reset email sent to ${email} by admin ${adminUser.email}`);
 
     return new Response(
       JSON.stringify({

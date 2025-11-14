@@ -1,8 +1,8 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { Resend } from "https://esm.sh/resend@4.0.0";
-import React from "https://esm.sh/react@18.3.1";
-import { renderAsync } from "https://esm.sh/@react-email/components@0.0.22";
+import { Resend } from "npm:resend@4.0.0";
+import React from "npm:react@18.3.1";
+import { renderAsync } from "npm:@react-email/components@0.0.22";
 import { WelcomeEmail } from "./_templates/welcome-email.tsx";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
@@ -58,19 +58,24 @@ const handler = async (req: Request): Promise<Response> => {
     );
 
     // Send email
-    const { error: emailError } = await resend.emails.send({
-      from: "Wellness Platform <onboarding@resend.dev>",
-      to: [email],
-      subject: "Welcome - Set Your Password",
-      html,
-    });
+    try {
+      const { data, error: emailError } = await resend.emails.send({
+        from: "Wellness Platform <onboarding@resend.dev>",
+        to: [email],
+        subject: "Welcome - Set Your Password",
+        html,
+      });
 
-    if (emailError) {
-      console.error("Error sending email:", emailError);
-      throw new Error("Failed to send welcome email");
+      if (emailError) {
+        console.error("Error sending welcome email:", emailError);
+        throw emailError;
+      }
+
+      console.log(`Welcome email successfully sent to ${email}. Email ID: ${data?.id}`);
+    } catch (emailError: any) {
+      console.error("Failed to send welcome email:", emailError);
+      throw new Error(`Failed to send welcome email: ${emailError.message}`);
     }
-
-    console.log(`Welcome email sent to ${email}`);
 
     return new Response(
       JSON.stringify({

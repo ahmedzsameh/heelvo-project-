@@ -1,7 +1,8 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { Resend } from "npm:resend@4.0.0";
 
-const resendApiKey = Deno.env.get("RESEND_API_KEY");
+const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -216,27 +217,25 @@ const handler = async (req: Request): Promise<Response> => {
       </html>
     `;
 
-    // Send invitation email using Resend API
-    const { error: emailError } = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: 'Platform <onboarding@resend.dev>',
+    // Send invitation email using Resend
+    try {
+      const { error: emailError } = await resend.emails.send({
+        from: 'Wellness Platform <onboarding@resend.dev>',
         to: [email],
         subject: `You're invited to join as a ${roleLabels[role]}`,
         html: emailHtml,
-      }),
-    }).then(res => res.json());
+      });
 
-    if (emailError) {
-      console.error("Error sending email:", emailError);
-      // Don't fail the request if email fails - invitation is still created
+      if (emailError) {
+        console.error("Error sending email:", emailError);
+        throw emailError;
+      }
+
+      console.log(`Invitation email successfully sent to ${email} for role ${role}`);
+    } catch (emailError: any) {
+      console.error("Failed to send invitation email:", emailError);
+      throw new Error(`Failed to send invitation email: ${emailError.message}`);
     }
-
-    console.log(`Invitation sent to ${email} for role ${role}`);
 
     return new Response(
       JSON.stringify({ 
