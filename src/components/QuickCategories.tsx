@@ -9,8 +9,8 @@ const QuickCategories = () => {
   
   const categories = [
     { icon: Activity, title: "Fitness", color: "hsl(160, 70%, 45%)" },
-    { icon: Sparkles, title: "Spa & Beauty", color: "hsl(270, 60%, 60%)" },
-    { icon: Leaf, title: "Organic Food", color: "hsl(160, 70%, 45%)" },
+    { icon: Sparkles, title: "Spa and Recovery", color: "hsl(270, 60%, 60%)" },
+    { icon: Leaf, title: "Healthy Food", color: "hsl(160, 70%, 45%)" },
     { icon: Heart, title: "Healthcare", color: "hsl(200, 70%, 50%)" },
   ];
 

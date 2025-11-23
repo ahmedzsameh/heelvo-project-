@@ -19,7 +19,7 @@ const FeaturedStores = () => {
     {
       name: "Serenity Spa",
       slug: "serenity-spa",
-      category: "Spa & Beauty",
+      category: "Spa and Recovery",
       location: "Alexandria, Egypt",
       rating: 4.9,
       image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&auto=format&fit=crop",
@@ -28,7 +28,7 @@ const FeaturedStores = () => {
     {
       name: "Organic Harvest",
       slug: "organic-harvest",
-      category: "Organic Food",
+      category: "Healthy Food",
       location: "Giza, Egypt",
       rating: 4.7,
       image: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=800&auto=format&fit=crop",
