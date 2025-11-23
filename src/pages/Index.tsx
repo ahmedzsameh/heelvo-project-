@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useUserRole } from '@/hooks/useUserRole';
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
+import FeaturedVendorsCarousel from "@/components/FeaturedVendorsCarousel";
 import QuickCategories from "@/components/QuickCategories";
 import PremiumSection from "@/components/PremiumSection";
 import FeaturedStores from "@/components/FeaturedStores";
@@ -33,6 +34,7 @@ const Index = () => {
       <Header />
       <main className="flex-1">
         <Hero />
+        <FeaturedVendorsCarousel />
         <QuickCategories />
         <PremiumSection />
         <FeaturedStores />
