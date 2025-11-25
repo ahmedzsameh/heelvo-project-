@@ -6,69 +6,43 @@ import StoreCard from "@/components/StoreCard";
 import StoresMap from "@/components/StoresMap";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 const Stores = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
   const [filteredStores, setFilteredStores] = useState<any[]>([]);
-  
-  const stores = [
-    {
-      name: "Zen Fitness Studio",
-      slug: "zen-fitness-studio",
-      category: "Fitness",
-      location: "Cairo, Egypt",
-      rating: 4.8,
-      image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop",
-      isPremium: true
-    },
-    {
-      name: "Serenity Spa",
-      slug: "serenity-spa",
-      category: "Spa and Recovery",
-      location: "Alexandria, Egypt",
-      rating: 4.9,
-      image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&auto=format&fit=crop",
-      isPremium: true
-    },
-    {
-      name: "Organic Harvest",
-      slug: "organic-harvest",
-      category: "Healthy Food",
-      location: "Giza, Egypt",
-      rating: 4.7,
-      image: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=800&auto=format&fit=crop",
-      isPremium: false
-    },
-    {
-      name: "HealthCare Plus",
-      slug: "healthcare-plus",
-      category: "Healthcare",
-      location: "Cairo, Egypt",
-      rating: 4.6,
-      image: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&auto=format&fit=crop",
-      isPremium: false
-    },
-    {
-      name: "Power Gym",
-      slug: "power-gym",
-      category: "Fitness",
-      location: "Giza, Egypt",
-      rating: 4.5,
-      image: "https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=800&auto=format&fit=crop",
-      isPremium: false
-    },
-    {
-      name: "Natural Beauty",
-      slug: "natural-beauty",
-      category: "Spa and Recovery",
-      location: "Cairo, Egypt",
-      rating: 4.7,
-      image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&auto=format&fit=crop",
-      isPremium: true
-    }
-  ];
+  const [stores, setStores] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchStores = async () => {
+      const { data, error } = await supabase
+        .from('vendor_profiles')
+        .select('*')
+        .eq('approval_status', 'approved')
+        .eq('is_active', true);
+
+      if (error) {
+        console.error('Error fetching stores:', error);
+        return;
+      }
+
+      const formattedStores = (data || []).map(vendor => ({
+        name: vendor.business_name,
+        slug: vendor.slug || '',
+        category: vendor.business_category,
+        location: vendor.city,
+        rating: 4.5, // Default rating since not in database
+        image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop",
+        isPremium: vendor.is_premium || false
+      }));
+
+      setStores(formattedStores);
+    };
+
+    fetchStores();
+  }, []);
 
   useEffect(() => {
     const categoryFilter = searchParams.get("category");
