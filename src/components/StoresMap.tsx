@@ -1,6 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
-import mapboxgl from 'mapbox-gl';
-import 'mapbox-gl/dist/mapbox-gl.css';
+import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Activity, Heart, Leaf, Sparkles } from 'lucide-react';
 
@@ -9,7 +7,8 @@ interface Vendor {
   slug: string;
   category: string;
   location: string;
-  coordinates: [number, number]; // [lng, lat]
+  x: number; // position on map (0-100%)
+  y: number; // position on map (0-100%)
   isPremium: boolean;
 }
 
@@ -19,7 +18,8 @@ const vendors: Vendor[] = [
     slug: "zen-fitness-studio",
     category: "Fitness",
     location: "Cairo, Egypt",
-    coordinates: [31.2357, 30.0444],
+    x: 35,
+    y: 40,
     isPremium: true
   },
   {
@@ -27,7 +27,8 @@ const vendors: Vendor[] = [
     slug: "serenity-spa",
     category: "Spa and Recovery",
     location: "Alexandria, Egypt",
-    coordinates: [31.2001, 30.0131],
+    x: 55,
+    y: 25,
     isPremium: true
   },
   {
@@ -35,7 +36,8 @@ const vendors: Vendor[] = [
     slug: "organic-harvest",
     category: "Healthy Food",
     location: "Giza, Egypt",
-    coordinates: [31.2089, 30.0131],
+    x: 25,
+    y: 60,
     isPremium: false
   },
   {
@@ -43,7 +45,8 @@ const vendors: Vendor[] = [
     slug: "healthcare-plus",
     category: "Healthcare",
     location: "Cairo, Egypt",
-    coordinates: [31.2357, 30.0344],
+    x: 70,
+    y: 55,
     isPremium: false
   },
   {
@@ -51,7 +54,8 @@ const vendors: Vendor[] = [
     slug: "power-gym",
     category: "Fitness",
     location: "Giza, Egypt",
-    coordinates: [31.2189, 30.0231],
+    x: 45,
+    y: 70,
     isPremium: false
   },
   {
@@ -59,7 +63,8 @@ const vendors: Vendor[] = [
     slug: "natural-beauty",
     category: "Spa and Recovery",
     location: "Cairo, Egypt",
-    coordinates: [31.2457, 30.0544],
+    x: 60,
+    y: 45,
     isPremium: true
   }
 ];
@@ -69,119 +74,96 @@ interface StoresMapProps {
 }
 
 const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
-  const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<mapboxgl.Map | null>(null);
-  const markers = useRef<mapboxgl.Marker[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [mapboxToken, setMapboxToken] = useState<string>('');
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const mapRef = useRef<HTMLDivElement>(null);
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
       case 'Fitness':
-        return '🏋️';
+        return Activity;
       case 'Spa and Recovery':
-        return '💆';
+        return Sparkles;
       case 'Healthy Food':
-        return '🥗';
+        return Leaf;
       case 'Healthcare':
-        return '🏥';
+        return Heart;
       default:
-        return '📍';
+        return Activity;
     }
   };
 
   const getCategoryColor = (category: string) => {
     switch (category) {
       case 'Fitness':
-        return '#ef4444';
+        return 'text-red-500';
       case 'Spa and Recovery':
-        return '#a855f7';
+        return 'text-purple-500';
       case 'Healthy Food':
-        return '#22c55e';
+        return 'text-green-500';
       case 'Healthcare':
-        return '#3b82f6';
+        return 'text-blue-500';
       default:
-        return '#6b7280';
+        return 'text-muted-foreground';
     }
   };
 
-  useEffect(() => {
-    if (!mapContainer.current || !mapboxToken) return;
-
-    mapboxgl.accessToken = mapboxToken;
-    
-    map.current = new mapboxgl.Map({
-      container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/light-v11',
-      center: [31.2357, 30.0444], // Cairo, Egypt
-      zoom: 11,
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    setDragStart({
+      x: e.clientX - position.x,
+      y: e.clientY - position.y
     });
+  };
 
-    map.current.addControl(
-      new mapboxgl.NavigationControl({
-        visualizePitch: true,
-      }),
-      'top-right'
-    );
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (isDragging) {
+      const newX = e.clientX - dragStart.x;
+      const newY = e.clientY - dragStart.y;
+      
+      // Limit panning range
+      const limitedX = Math.max(Math.min(newX, 200), -200);
+      const limitedY = Math.max(Math.min(newY, 200), -200);
+      
+      setPosition({ x: limitedX, y: limitedY });
+    }
+  };
 
-    return () => {
-      markers.current.forEach(marker => marker.remove());
-      map.current?.remove();
-    };
-  }, [mapboxToken]);
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
 
-  useEffect(() => {
-    if (!map.current) return;
-
-    // Remove existing markers
-    markers.current.forEach(marker => marker.remove());
-    markers.current = [];
-
-    // Filter vendors based on selected category
-    const filteredVendors = selectedCategory === 'all' 
-      ? vendors 
-      : vendors.filter(v => v.category === selectedCategory);
-
-    // Add markers for filtered vendors
-    filteredVendors.forEach(vendor => {
-      const el = document.createElement('div');
-      el.className = 'marker';
-      el.style.fontSize = '24px';
-      el.style.cursor = 'pointer';
-      el.innerHTML = getCategoryIcon(vendor.category);
-      el.title = vendor.name;
-
-      const marker = new mapboxgl.Marker(el)
-        .setLngLat(vendor.coordinates)
-        .setPopup(
-          new mapboxgl.Popup({ offset: 25 })
-            .setHTML(`
-              <div style="padding: 8px;">
-                <h3 style="font-weight: bold; margin-bottom: 4px; color: ${getCategoryColor(vendor.category)};">${vendor.name}</h3>
-                <p style="font-size: 12px; color: #666; margin-bottom: 8px;">${vendor.category}</p>
-                <button 
-                  onclick="window.dispatchEvent(new CustomEvent('vendor-click', { detail: '${vendor.slug}' }))"
-                  style="background: ${getCategoryColor(vendor.category)}; color: white; padding: 4px 12px; border-radius: 4px; border: none; cursor: pointer; font-size: 12px;"
-                >
-                  View Store
-                </button>
-              </div>
-            `)
-        )
-        .addTo(map.current!);
-
-      markers.current.push(marker);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    setIsDragging(true);
+    setDragStart({
+      x: touch.clientX - position.x,
+      y: touch.clientY - position.y
     });
-  }, [selectedCategory, mapboxToken]);
+  };
 
-  useEffect(() => {
-    const handleVendorClick = (e: Event) => {
-      const customEvent = e as CustomEvent;
-      onVendorClick(customEvent.detail);
-    };
-    window.addEventListener('vendor-click', handleVendorClick);
-    return () => window.removeEventListener('vendor-click', handleVendorClick);
-  }, [onVendorClick]);
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (isDragging) {
+      const touch = e.touches[0];
+      const newX = touch.clientX - dragStart.x;
+      const newY = touch.clientY - dragStart.y;
+      
+      const limitedX = Math.max(Math.min(newX, 200), -200);
+      const limitedY = Math.max(Math.min(newY, 200), -200);
+      
+      setPosition({ x: limitedX, y: limitedY });
+    }
+  };
+
+  const handleTouchEnd = () => {
+    setIsDragging(false);
+  };
+
+  const filteredVendors = selectedCategory === 'all' 
+    ? vendors 
+    : vendors.filter(v => v.category === selectedCategory);
 
   const categories = [
     { name: 'All', value: 'all', icon: Activity, color: 'text-foreground' },
@@ -190,26 +172,6 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
     { name: 'Healthy Food', value: 'Healthy Food', icon: Leaf, color: 'text-green-500' },
     { name: 'Healthcare', value: 'Healthcare', icon: Heart, color: 'text-blue-500' },
   ];
-
-  if (!mapboxToken) {
-    return (
-      <div className="bg-card rounded-lg p-6 border">
-        <h3 className="text-lg font-semibold mb-4">Mapbox API Key Required</h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          Please enter your Mapbox public token to view the stores map. Get yours at{' '}
-          <a href="https://mapbox.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-            mapbox.com
-          </a>
-        </p>
-        <input
-          type="text"
-          placeholder="Enter your Mapbox token..."
-          className="w-full px-3 py-2 border rounded-md mb-3"
-          onChange={(e) => setMapboxToken(e.target.value)}
-        />
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-4">
@@ -228,8 +190,81 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
         ))}
       </div>
       
-      <div className="relative w-full h-[500px] rounded-lg overflow-hidden border">
-        <div ref={mapContainer} className="absolute inset-0" />
+      <div 
+        ref={mapRef}
+        className="relative w-full h-[500px] rounded-lg overflow-hidden border bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-900 dark:to-slate-800 cursor-move select-none"
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        {/* Grid pattern to simulate map */}
+        <div 
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'linear-gradient(hsl(var(--border)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--border)) 1px, transparent 1px)',
+            backgroundSize: '50px 50px',
+            transform: `translate(${position.x}px, ${position.y}px)`
+          }}
+        />
+        
+        {/* Cairo label */}
+        <div className="absolute top-4 left-4 bg-background/90 backdrop-blur-sm px-3 py-1 rounded-md border text-sm font-medium">
+          Cairo, Egypt
+        </div>
+
+        {/* Vendor markers */}
+        <div 
+          className="absolute inset-0"
+          style={{
+            transform: `translate(${position.x}px, ${position.y}px)`
+          }}
+        >
+          {filteredVendors.map((vendor) => {
+            const Icon = getCategoryIcon(vendor.category);
+            const colorClass = getCategoryColor(vendor.category);
+            
+            return (
+              <div
+                key={vendor.slug}
+                className="absolute group cursor-pointer"
+                style={{
+                  left: `${vendor.x}%`,
+                  top: `${vendor.y}%`,
+                  transform: 'translate(-50%, -50%)'
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onVendorClick(vendor.slug);
+                }}
+              >
+                {/* Marker pin */}
+                <div className={`relative flex items-center justify-center w-10 h-10 bg-background border-2 border-current ${colorClass} rounded-full shadow-lg transition-transform group-hover:scale-110`}>
+                  <Icon className="h-5 w-5" />
+                  {vendor.isPremium && (
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-secondary rounded-full border-2 border-background" />
+                  )}
+                </div>
+                
+                {/* Tooltip */}
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10 whitespace-nowrap">
+                  <div className="bg-popover text-popover-foreground px-3 py-2 rounded-md shadow-lg border text-sm">
+                    <div className="font-semibold">{vendor.name}</div>
+                    <div className="text-xs text-muted-foreground">{vendor.category}</div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Instructions */}
+        <div className="absolute bottom-4 right-4 bg-background/90 backdrop-blur-sm px-3 py-2 rounded-md border text-xs text-muted-foreground">
+          Click and drag to explore
+        </div>
       </div>
     </div>
   );
