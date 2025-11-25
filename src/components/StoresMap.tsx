@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Activity, Heart, Leaf, Sparkles } from 'lucide-react';
+import cairoMapImage from '@/assets/cairo-map.png';
 
 interface Vendor {
   name: string;
@@ -18,17 +19,17 @@ const vendors: Vendor[] = [
     slug: "zen-fitness-studio",
     category: "Fitness",
     location: "Cairo, Egypt",
-    x: 35,
-    y: 40,
+    x: 45,
+    y: 50,
     isPremium: true
   },
   {
     name: "Serenity Spa",
     slug: "serenity-spa",
     category: "Spa and Recovery",
-    location: "Alexandria, Egypt",
-    x: 55,
-    y: 25,
+    location: "New Cairo, Egypt",
+    x: 75,
+    y: 45,
     isPremium: true
   },
   {
@@ -37,34 +38,160 @@ const vendors: Vendor[] = [
     category: "Healthy Food",
     location: "Giza, Egypt",
     x: 25,
-    y: 60,
+    y: 55,
     isPremium: false
   },
   {
     name: "HealthCare Plus",
     slug: "healthcare-plus",
     category: "Healthcare",
-    location: "Cairo, Egypt",
-    x: 70,
-    y: 55,
+    location: "Nasr City, Egypt",
+    x: 65,
+    y: 35,
     isPremium: false
   },
   {
     name: "Power Gym",
     slug: "power-gym",
     category: "Fitness",
-    location: "Giza, Egypt",
-    x: 45,
-    y: 70,
+    location: "Heliopolis, Egypt",
+    x: 60,
+    y: 30,
     isPremium: false
   },
   {
     name: "Natural Beauty",
     slug: "natural-beauty",
     category: "Spa and Recovery",
-    location: "Cairo, Egypt",
-    x: 60,
-    y: 45,
+    location: "Zahraa Nasr City, Egypt",
+    x: 70,
+    y: 40,
+    isPremium: true
+  },
+  {
+    name: "Fresh Bites",
+    slug: "fresh-bites",
+    category: "Healthy Food",
+    location: "Cairo Festival City, Egypt",
+    x: 72,
+    y: 48,
+    isPremium: false
+  },
+  {
+    name: "Vitality Wellness",
+    slug: "vitality-wellness",
+    category: "Healthcare",
+    location: "New Cairo, Egypt",
+    x: 80,
+    y: 52,
+    isPremium: true
+  },
+  {
+    name: "Peak Performance",
+    slug: "peak-performance",
+    category: "Fitness",
+    location: "Maadi, Egypt",
+    x: 50,
+    y: 65,
+    isPremium: false
+  },
+  {
+    name: "The Spa Lounge",
+    slug: "spa-lounge",
+    category: "Spa and Recovery",
+    location: "Zamalek, Egypt",
+    x: 42,
+    y: 48,
+    isPremium: true
+  },
+  {
+    name: "Green Bowl",
+    slug: "green-bowl",
+    category: "Healthy Food",
+    location: "Heliopolis, Egypt",
+    x: 58,
+    y: 32,
+    isPremium: false
+  },
+  {
+    name: "Prime Medical",
+    slug: "prime-medical",
+    category: "Healthcare",
+    location: "Nasr City, Egypt",
+    x: 68,
+    y: 38,
+    isPremium: false
+  },
+  {
+    name: "Elite Fitness",
+    slug: "elite-fitness",
+    category: "Fitness",
+    location: "Gardenia Heights, Egypt",
+    x: 78,
+    y: 58,
+    isPremium: true
+  },
+  {
+    name: "Tranquil Retreat",
+    slug: "tranquil-retreat",
+    category: "Spa and Recovery",
+    location: "Maadi, Egypt",
+    x: 48,
+    y: 68,
+    isPremium: false
+  },
+  {
+    name: "Nourish Cafe",
+    slug: "nourish-cafe",
+    category: "Healthy Food",
+    location: "New Cairo, Egypt",
+    x: 76,
+    y: 50,
+    isPremium: true
+  },
+  {
+    name: "Health First Clinic",
+    slug: "health-first-clinic",
+    category: "Healthcare",
+    location: "Downtown Cairo, Egypt",
+    x: 40,
+    y: 52,
+    isPremium: false
+  },
+  {
+    name: "Iron Temple Gym",
+    slug: "iron-temple-gym",
+    category: "Fitness",
+    location: "Giza, Egypt",
+    x: 28,
+    y: 58,
+    isPremium: false
+  },
+  {
+    name: "Luxe Beauty Center",
+    slug: "luxe-beauty-center",
+    category: "Spa and Recovery",
+    location: "Heliopolis, Egypt",
+    x: 62,
+    y: 28,
+    isPremium: true
+  },
+  {
+    name: "Pure Organic Market",
+    slug: "pure-organic-market",
+    category: "Healthy Food",
+    location: "Nasr City, Egypt",
+    x: 66,
+    y: 42,
+    isPremium: false
+  },
+  {
+    name: "Care Plus Hospital",
+    slug: "care-plus-hospital",
+    category: "Healthcare",
+    location: "New Cairo, Egypt",
+    x: 82,
+    y: 55,
     isPremium: true
   }
 ];
@@ -192,7 +319,7 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
       
       <div 
         ref={mapRef}
-        className="relative w-full h-[500px] rounded-lg overflow-hidden border bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-900 dark:to-slate-800 cursor-move select-none"
+        className="relative w-full h-[500px] rounded-lg overflow-hidden border cursor-move select-none bg-muted"
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -201,20 +328,18 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Grid pattern to simulate map */}
+        {/* Cairo map background */}
         <div 
-          className="absolute inset-0 opacity-20"
+          className="absolute inset-0"
           style={{
-            backgroundImage: 'linear-gradient(hsl(var(--border)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--border)) 1px, transparent 1px)',
-            backgroundSize: '50px 50px',
-            transform: `translate(${position.x}px, ${position.y}px)`
+            backgroundImage: `url(${cairoMapImage})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            transform: `translate(${position.x}px, ${position.y}px)`,
+            width: '100%',
+            height: '100%'
           }}
         />
-        
-        {/* Cairo label */}
-        <div className="absolute top-4 left-4 bg-background/90 backdrop-blur-sm px-3 py-1 rounded-md border text-sm font-medium">
-          Cairo, Egypt
-        </div>
 
         {/* Vendor markers */}
         <div 
