@@ -3,7 +3,6 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Button } from '@/components/ui/button';
 import { Activity, Heart, Leaf, Sparkles } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
 
 interface Vendor {
   name: string;
@@ -13,6 +12,57 @@ interface Vendor {
   coordinates: [number, number]; // [lng, lat]
   isPremium: boolean;
 }
+
+const vendors: Vendor[] = [
+  {
+    name: "Zen Fitness Studio",
+    slug: "zen-fitness-studio",
+    category: "Fitness",
+    location: "Cairo, Egypt",
+    coordinates: [31.2357, 30.0444],
+    isPremium: true
+  },
+  {
+    name: "Serenity Spa",
+    slug: "serenity-spa",
+    category: "Spa and Recovery",
+    location: "Alexandria, Egypt",
+    coordinates: [31.2001, 30.0131],
+    isPremium: true
+  },
+  {
+    name: "Organic Harvest",
+    slug: "organic-harvest",
+    category: "Healthy Food",
+    location: "Giza, Egypt",
+    coordinates: [31.2089, 30.0131],
+    isPremium: false
+  },
+  {
+    name: "HealthCare Plus",
+    slug: "healthcare-plus",
+    category: "Healthcare",
+    location: "Cairo, Egypt",
+    coordinates: [31.2357, 30.0344],
+    isPremium: false
+  },
+  {
+    name: "Power Gym",
+    slug: "power-gym",
+    category: "Fitness",
+    location: "Giza, Egypt",
+    coordinates: [31.2189, 30.0231],
+    isPremium: false
+  },
+  {
+    name: "Natural Beauty",
+    slug: "natural-beauty",
+    category: "Spa and Recovery",
+    location: "Cairo, Egypt",
+    coordinates: [31.2457, 30.0544],
+    isPremium: true
+  }
+];
 
 interface StoresMapProps {
   onVendorClick: (slug: string) => void;
@@ -24,7 +74,6 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
   const markers = useRef<mapboxgl.Marker[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [mapboxToken, setMapboxToken] = useState<string>('');
-  const [vendors, setVendors] = useState<Vendor[]>([]);
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -57,36 +106,6 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
   };
 
   useEffect(() => {
-    const fetchVendors = async () => {
-      const { data, error } = await supabase
-        .from('vendor_profiles')
-        .select('*')
-        .eq('approval_status', 'approved')
-        .eq('is_active', true)
-        .not('latitude', 'is', null)
-        .not('longitude', 'is', null);
-
-      if (error) {
-        console.error('Error fetching vendors:', error);
-        return;
-      }
-
-      const formattedVendors: Vendor[] = (data || []).map(vendor => ({
-        name: vendor.business_name,
-        slug: vendor.slug || '',
-        category: vendor.business_category,
-        location: vendor.city,
-        coordinates: [Number(vendor.longitude), Number(vendor.latitude)],
-        isPremium: vendor.is_premium || false
-      }));
-
-      setVendors(formattedVendors);
-    };
-
-    fetchVendors();
-  }, []);
-
-  useEffect(() => {
     if (!mapContainer.current || !mapboxToken) return;
 
     mapboxgl.accessToken = mapboxToken;
@@ -112,7 +131,7 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
   }, [mapboxToken]);
 
   useEffect(() => {
-    if (!map.current || vendors.length === 0) return;
+    if (!map.current) return;
 
     // Remove existing markers
     markers.current.forEach(marker => marker.remove());
@@ -153,7 +172,7 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
 
       markers.current.push(marker);
     });
-  }, [selectedCategory, mapboxToken, vendors]);
+  }, [selectedCategory, mapboxToken]);
 
   useEffect(() => {
     const handleVendorClick = (e: Event) => {
