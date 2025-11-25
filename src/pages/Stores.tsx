@@ -1,109 +1,83 @@
-import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import StoreCard from "@/components/StoreCard";
-import StoresMap from "@/components/StoresMap";
-import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import StoreCard from '@/components/StoreCard';
+import { Input } from '@/components/ui/input';
+import { Search, MapPin } from 'lucide-react';
+import StoresMap from '@/components/StoresMap';
+import { useVendorLocations } from '@/hooks/useVendorLocations';
+import { Badge } from '@/components/ui/badge';
+
+interface Store {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  location: string;
+  rating: number;
+  image: string;
+  isPremium: boolean;
+  distance?: number;
+}
+
+const mockStoreImages: Record<string, string> = {
+  Fitness: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800',
+  'Spa and Recovery': 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800',
+  'Healthy Food': 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800',
+  Healthcare: 'https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=800',
+};
 
 const Stores = () => {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
-  const [filteredStores, setFilteredStores] = useState<any[]>([]);
-  
-  const stores = [
-    {
-      name: "Zen Fitness Studio",
-      slug: "zen-fitness-studio",
-      category: "Fitness",
-      location: "Cairo, Egypt",
-      rating: 4.8,
-      image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop",
-      isPremium: true
-    },
-    {
-      name: "Serenity Spa",
-      slug: "serenity-spa",
-      category: "Spa and Recovery",
-      location: "Alexandria, Egypt",
-      rating: 4.9,
-      image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&auto=format&fit=crop",
-      isPremium: true
-    },
-    {
-      name: "Organic Harvest",
-      slug: "organic-harvest",
-      category: "Healthy Food",
-      location: "Giza, Egypt",
-      rating: 4.7,
-      image: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=800&auto=format&fit=crop",
-      isPremium: false
-    },
-    {
-      name: "HealthCare Plus",
-      slug: "healthcare-plus",
-      category: "Healthcare",
-      location: "Cairo, Egypt",
-      rating: 4.6,
-      image: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&auto=format&fit=crop",
-      isPremium: false
-    },
-    {
-      name: "Power Gym",
-      slug: "power-gym",
-      category: "Fitness",
-      location: "Giza, Egypt",
-      rating: 4.5,
-      image: "https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=800&auto=format&fit=crop",
-      isPremium: false
-    },
-    {
-      name: "Natural Beauty",
-      slug: "natural-beauty",
-      category: "Spa and Recovery",
-      location: "Cairo, Egypt",
-      rating: 4.7,
-      image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&auto=format&fit=crop",
-      isPremium: true
-    }
-  ];
+  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
+  const [filteredStores, setFilteredStores] = useState<Store[]>([]);
+  const { vendors, loading, userLocation, locationError } = useVendorLocations();
 
   useEffect(() => {
-    const categoryFilter = searchParams.get("category");
-    const searchFilter = searchParams.get("search");
+    if (loading || !vendors) return;
+
+    const storesFromVendors: Store[] = vendors.map(vendor => ({
+      id: vendor.id,
+      name: vendor.name,
+      slug: vendor.slug,
+      category: vendor.category,
+      location: vendor.location,
+      rating: 4.5,
+      image: mockStoreImages[vendor.category] || mockStoreImages.Fitness,
+      isPremium: vendor.isPremium,
+      distance: vendor.distance,
+    }));
+
+    const query = searchParams.get('search') || '';
+    setSearchQuery(query);
     
-    let filtered = stores;
-    
-    if (categoryFilter) {
-      filtered = filtered.filter(store => 
-        store.category.toLowerCase() === categoryFilter.toLowerCase()
+    if (query) {
+      const filtered = storesFromVendors.filter(store =>
+        store.name.toLowerCase().includes(query.toLowerCase()) ||
+        store.category.toLowerCase().includes(query.toLowerCase()) ||
+        store.location.toLowerCase().includes(query.toLowerCase())
       );
+      setFilteredStores(filtered);
+    } else {
+      setFilteredStores(storesFromVendors);
     }
-    
-    if (searchFilter) {
-      const query = searchFilter.toLowerCase();
-      filtered = filtered.filter(store => 
-        store.name.toLowerCase().includes(query) ||
-        store.category.toLowerCase().includes(query) ||
-        store.location.toLowerCase().includes(query)
-      );
-      setSearchQuery(searchFilter);
-    }
-    
-    setFilteredStores(filtered);
-  }, [searchParams]);
+  }, [searchParams, vendors, loading]);
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
     if (query.trim()) {
       const params = new URLSearchParams(searchParams);
-      params.set("search", query);
+      params.set('search', query);
       navigate(`/stores?${params.toString()}`);
     } else {
-      navigate("/stores");
+      navigate('/stores');
     }
+  };
+
+  const handleVendorClick = (slug: string) => {
+    navigate(`/stores/${slug}`);
   };
 
   return (
@@ -134,24 +108,51 @@ const Stores = () => {
         <div className="container mx-auto px-4 py-12">
           <div className="mb-12">
             <h2 className="text-2xl font-bold mb-6">Find Stores Near You</h2>
-            <StoresMap onVendorClick={(slug) => navigate(`/stores/${slug}`)} />
+            <StoresMap onVendorClick={handleVendorClick} />
           </div>
 
-          {filteredStores.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-lg text-muted-foreground">No stores found matching your criteria.</p>
+          {userLocation && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+              <MapPin className="h-4 w-4" />
+              <span>Showing stores sorted by distance from your location</span>
+            </div>
+          )}
+
+          {locationError && (
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+              <p className="text-sm text-amber-800">
+                {locationError}. Stores are shown without distance sorting.
+              </p>
+            </div>
+          )}
+
+          {loading ? (
+            <div className="flex justify-center py-12">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
             </div>
           ) : (
             <>
               <h2 className="text-2xl font-bold mb-6">All Stores</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredStores.map((store) => (
-                  <StoreCard 
-                    key={store.name} 
-                    {...store} 
-                    onClick={() => navigate(`/stores/${store.slug}`)}
-                  />
-                ))}
+                {filteredStores.length > 0 ? (
+                  filteredStores.map((store) => (
+                    <div key={store.id} className="relative">
+                      <StoreCard
+                        {...store}
+                        onClick={() => navigate(`/stores/${store.slug}`)}
+                      />
+                      {store.distance !== undefined && (
+                        <Badge variant="secondary" className="absolute top-2 right-2">
+                          {store.distance.toFixed(1)} km away
+                        </Badge>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <div className="col-span-full text-center py-12">
+                    <p className="text-muted-foreground">No stores found matching your search.</p>
+                  </div>
+                )}
               </div>
             </>
           )}
