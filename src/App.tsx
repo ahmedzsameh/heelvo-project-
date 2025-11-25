@@ -6,7 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Stores from "./pages/Stores";
 import StoreDetails from "./pages/StoreDetails";
-import Offers from "./pages/Offers";
+
 import Coupons from "./pages/Coupons";
 import Events from "./pages/Events";
 import EventDetails from "./pages/EventDetails";
@@ -29,7 +29,7 @@ import AdminEmailLogs from "./pages/admin/AdminEmailLogs";
 import VendorDashboard from "./pages/vendor/VendorDashboard";
 import VendorMyStore from "./pages/vendor/VendorMyStore";
 import VendorEditStore from "./pages/vendor/VendorEditStore";
-import VendorOffers from "./pages/vendor/VendorOffers";
+
 import VendorCoupons from "./pages/vendor/VendorCoupons";
 import VendorEditCoupon from "./pages/vendor/VendorEditCoupon";
 import VendorEvents from "./pages/vendor/VendorEvents";
@@ -53,7 +53,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/stores" element={<ClientRoute><Stores /></ClientRoute>} />
           <Route path="/stores/:storeName" element={<ClientRoute><StoreDetails /></ClientRoute>} />
-          <Route path="/offers" element={<ClientRoute><Offers /></ClientRoute>} />
+          
           <Route path="/coupons" element={<ClientRoute><Coupons /></ClientRoute>} />
           <Route path="/events" element={<ClientRoute><Events /></ClientRoute>} />
           <Route path="/events/:eventId" element={<ClientRoute><EventDetails /></ClientRoute>} />
@@ -114,11 +114,6 @@ const App = () => (
         <Route path="/vendor/store/edit" element={
           <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
             <VendorEditStore />
-          </ProtectedRoute>
-        } />
-        <Route path="/vendor/offers" element={
-          <ProtectedRoute allowedRoles={['vendor']} requireApproval={true}>
-            <VendorOffers />
           </ProtectedRoute>
         } />
         <Route path="/vendor/coupons" element={

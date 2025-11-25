@@ -60,12 +60,6 @@ const Header = () => {
                 Stores
               </Button>
             </Link>
-            <Link to="/offers">
-              <Button variant="ghost" size="sm" className="gap-2">
-                <Gift className="h-4 w-4" />
-                Offers
-              </Button>
-            </Link>
             <Link to="/coupons">
               <Button variant="ghost" size="sm" className="gap-2">
                 <Ticket className="h-4 w-4" />

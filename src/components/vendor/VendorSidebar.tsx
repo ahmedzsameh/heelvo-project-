@@ -26,7 +26,6 @@ import {
 const menuItems = [
   { title: 'Dashboard', url: '/vendor', icon: LayoutDashboard },
   { title: 'My Store', url: '/vendor/store', icon: Store },
-  { title: 'Offers', url: '/vendor/offers', icon: Gift },
   { title: 'Coupons', url: '/vendor/coupons', icon: Ticket },
   { title: 'Events', url: '/vendor/events', icon: Calendar },
   { title: 'Blog Posts', url: '/vendor/blog', icon: FileText },
