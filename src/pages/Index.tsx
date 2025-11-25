@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import FeaturedVendorsCarousel from "@/components/FeaturedVendorsCarousel";
 import QuickCategories from "@/components/QuickCategories";
+import StepCounter from "@/components/StepCounter";
 import PremiumSection from "@/components/PremiumSection";
 import FeaturedStores from "@/components/FeaturedStores";
 import Footer from "@/components/Footer";
@@ -36,6 +37,9 @@ const Index = () => {
         <Hero />
         <FeaturedVendorsCarousel />
         <QuickCategories />
+        <div className="container mx-auto px-4 py-8">
+          <StepCounter />
+        </div>
         <PremiumSection />
         <FeaturedStores />
       </main>
