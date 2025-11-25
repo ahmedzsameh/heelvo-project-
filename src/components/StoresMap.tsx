@@ -3,7 +3,66 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Button } from '@/components/ui/button';
 import { Activity, Heart, Leaf, Sparkles } from 'lucide-react';
-import { useVendorLocations } from '@/hooks/useVendorLocations';
+
+interface Vendor {
+  name: string;
+  slug: string;
+  category: string;
+  location: string;
+  coordinates: [number, number]; // [lng, lat]
+  isPremium: boolean;
+}
+
+const vendors: Vendor[] = [
+  {
+    name: "Zen Fitness Studio",
+    slug: "zen-fitness-studio",
+    category: "Fitness",
+    location: "Cairo, Egypt",
+    coordinates: [31.2357, 30.0444],
+    isPremium: true
+  },
+  {
+    name: "Serenity Spa",
+    slug: "serenity-spa",
+    category: "Spa and Recovery",
+    location: "Alexandria, Egypt",
+    coordinates: [31.2001, 30.0131],
+    isPremium: true
+  },
+  {
+    name: "Organic Harvest",
+    slug: "organic-harvest",
+    category: "Healthy Food",
+    location: "Giza, Egypt",
+    coordinates: [31.2089, 30.0131],
+    isPremium: false
+  },
+  {
+    name: "HealthCare Plus",
+    slug: "healthcare-plus",
+    category: "Healthcare",
+    location: "Cairo, Egypt",
+    coordinates: [31.2357, 30.0344],
+    isPremium: false
+  },
+  {
+    name: "Power Gym",
+    slug: "power-gym",
+    category: "Fitness",
+    location: "Giza, Egypt",
+    coordinates: [31.2189, 30.0231],
+    isPremium: false
+  },
+  {
+    name: "Natural Beauty",
+    slug: "natural-beauty",
+    category: "Spa and Recovery",
+    location: "Cairo, Egypt",
+    coordinates: [31.2457, 30.0544],
+    isPremium: true
+  }
+];
 
 interface StoresMapProps {
   onVendorClick: (slug: string) => void;
@@ -15,7 +74,6 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
   const markers = useRef<mapboxgl.Marker[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [mapboxToken, setMapboxToken] = useState<string>('');
-  const { vendors, loading, userLocation } = useVendorLocations(selectedCategory);
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -73,14 +131,19 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
   }, [mapboxToken]);
 
   useEffect(() => {
-    if (!map.current || loading) return;
+    if (!map.current) return;
 
     // Remove existing markers
     markers.current.forEach(marker => marker.remove());
     markers.current = [];
 
-    // Add markers for vendors
-    vendors.forEach(vendor => {
+    // Filter vendors based on selected category
+    const filteredVendors = selectedCategory === 'all' 
+      ? vendors 
+      : vendors.filter(v => v.category === selectedCategory);
+
+    // Add markers for filtered vendors
+    filteredVendors.forEach(vendor => {
       const el = document.createElement('div');
       el.className = 'marker';
       el.style.fontSize = '24px';
@@ -109,15 +172,7 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
 
       markers.current.push(marker);
     });
-
-    // Center map on user location if available
-    if (userLocation && map.current) {
-      map.current.flyTo({
-        center: [userLocation.longitude, userLocation.latitude],
-        zoom: 12,
-      });
-    }
-  }, [vendors, loading, userLocation, mapboxToken]);
+  }, [selectedCategory, mapboxToken]);
 
   useEffect(() => {
     const handleVendorClick = (e: Event) => {

@@ -590,11 +590,7 @@ export type Database = {
           created_at: string | null
           id: string
           is_active: boolean
-          is_premium: boolean | null
-          latitude: number | null
-          longitude: number | null
           registration_number: string
-          slug: string | null
           updated_at: string | null
           user_id: string
           website: string | null
@@ -614,11 +610,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_active?: boolean
-          is_premium?: boolean | null
-          latitude?: number | null
-          longitude?: number | null
           registration_number: string
-          slug?: string | null
           updated_at?: string | null
           user_id: string
           website?: string | null
@@ -638,11 +630,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_active?: boolean
-          is_premium?: boolean | null
-          latitude?: number | null
-          longitude?: number | null
           registration_number?: string
-          slug?: string | null
           updated_at?: string | null
           user_id?: string
           website?: string | null
