@@ -1,7 +1,5 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { Search, Activity, Sparkles, Leaf, Heart } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -14,17 +12,43 @@ const Hero = () => {
   const navigate = useNavigate();
   const searchRef = useRef<HTMLDivElement>(null);
 
-  const { data: vendors = [] } = useQuery({
-    queryKey: ['vendors-search'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('vendors')
-        .select('name, slug, category');
-      
-      if (error) throw error;
-      return data || [];
+  const vendors = [
+    {
+      name: "Zen Fitness Studio",
+      slug: "zen-fitness-studio",
+      category: "Fitness"
+    },
+    {
+      name: "Serenity Spa",
+      slug: "serenity-spa",
+      category: "Spa and Recovery"
+    },
+    {
+      name: "Organic Harvest",
+      slug: "organic-harvest",
+      category: "Healthy Food"
+    },
+    {
+      name: "HealthCare Plus",
+      slug: "healthcare-plus",
+      category: "Healthcare"
+    },
+    {
+      name: "Power Gym",
+      slug: "power-gym",
+      category: "Fitness"
+    },
+    {
+      name: "Natural Beauty",
+      slug: "natural-beauty",
+      category: "Spa and Recovery"
+    },
+    {
+      name: "Dynamic Fitness Center",
+      slug: "dynamic-fitness-center",
+      category: "Fitness"
     }
-  });
+  ];
 
   const filteredVendors = searchQuery.trim()
     ? vendors.filter(vendor => 

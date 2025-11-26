@@ -649,69 +649,6 @@ export type Database = {
         }
         Relationships: []
       }
-      vendors: {
-        Row: {
-          address: string
-          area: string
-          category: string
-          city: string
-          created_at: string | null
-          description: string | null
-          id: string
-          image_url: string | null
-          is_premium: boolean | null
-          latitude: number | null
-          longitude: number | null
-          map_x: number | null
-          map_y: number | null
-          name: string
-          phone: string | null
-          slug: string
-          updated_at: string | null
-          website: string | null
-        }
-        Insert: {
-          address: string
-          area: string
-          category: string
-          city: string
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          image_url?: string | null
-          is_premium?: boolean | null
-          latitude?: number | null
-          longitude?: number | null
-          map_x?: number | null
-          map_y?: number | null
-          name: string
-          phone?: string | null
-          slug: string
-          updated_at?: string | null
-          website?: string | null
-        }
-        Update: {
-          address?: string
-          area?: string
-          category?: string
-          city?: string
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          image_url?: string | null
-          is_premium?: boolean | null
-          latitude?: number | null
-          longitude?: number | null
-          map_x?: number | null
-          map_y?: number | null
-          name?: string
-          phone?: string | null
-          slug?: string
-          updated_at?: string | null
-          website?: string | null
-        }
-        Relationships: []
-      }
       writer_profiles: {
         Row: {
           approval_status: string

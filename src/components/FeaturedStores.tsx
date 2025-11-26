@@ -1,26 +1,49 @@
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import StoreCard from "./StoreCard";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Skeleton } from "@/components/ui/skeleton";
 
 const FeaturedStores = () => {
   const navigate = useNavigate();
   
-  const { data: stores = [], isLoading } = useQuery({
-    queryKey: ['featured-vendors'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('vendors')
-        .select('*')
-        .limit(4);
-      
-      if (error) throw error;
-      return data || [];
+  const stores = [
+    {
+      name: "Zen Fitness Studio",
+      slug: "zen-fitness-studio",
+      category: "Fitness",
+      location: "Cairo, Egypt",
+      rating: 4.8,
+      image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop",
+      isPremium: true
+    },
+    {
+      name: "Serenity Spa",
+      slug: "serenity-spa",
+      category: "Spa and Recovery",
+      location: "Alexandria, Egypt",
+      rating: 4.9,
+      image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&auto=format&fit=crop",
+      isPremium: true
+    },
+    {
+      name: "Organic Harvest",
+      slug: "organic-harvest",
+      category: "Healthy Food",
+      location: "Giza, Egypt",
+      rating: 4.7,
+      image: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=800&auto=format&fit=crop",
+      isPremium: false
+    },
+    {
+      name: "HealthCare Plus",
+      slug: "healthcare-plus",
+      category: "Healthcare",
+      location: "Cairo, Egypt",
+      rating: 4.6,
+      image: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&auto=format&fit=crop",
+      isPremium: false
     }
-  });
+  ];
 
   return (
     <section className="py-16">
@@ -36,24 +59,13 @@ const FeaturedStores = () => {
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {isLoading ? (
-            Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-64 w-full" />
-            ))
-          ) : (
-            stores.map((store) => (
-              <StoreCard 
-                key={store.id}
-                name={store.name}
-                category={store.category}
-                location={`${store.area}, ${store.city}`}
-                rating={4.5}
-                image={store.image_url}
-                isPremium={store.is_premium}
-                onClick={() => navigate(`/stores/${store.slug}`)}
-              />
-            ))
-          )}
+          {stores.map((store) => (
+            <StoreCard 
+              key={store.name} 
+              {...store} 
+              onClick={() => navigate(`/stores/${store.slug}`)}
+            />
+          ))}
         </div>
       </div>
     </section>

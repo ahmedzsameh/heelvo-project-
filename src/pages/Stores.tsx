@@ -1,46 +1,98 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import StoreCard from "@/components/StoreCard";
 import StoresMap from "@/components/StoresMap";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 
 const Stores = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const [filteredStores, setFilteredStores] = useState<any[]>([]);
   
-  const { data: stores = [], isLoading } = useQuery({
-    queryKey: ['stores', searchParams.get("category"), searchParams.get("search")],
-    queryFn: async () => {
-      let query = supabase.from('vendors').select('*');
-      
-      const categoryFilter = searchParams.get("category");
-      if (categoryFilter) {
-        query = query.eq('category', categoryFilter);
-      }
-      
-      const searchFilter = searchParams.get("search");
-      if (searchFilter) {
-        query = query.or(`name.ilike.%${searchFilter}%,category.ilike.%${searchFilter}%,area.ilike.%${searchFilter}%,city.ilike.%${searchFilter}%`);
-      }
-      
-      const { data, error } = await query;
-      if (error) throw error;
-      return data || [];
+  const stores = [
+    {
+      name: "Zen Fitness Studio",
+      slug: "zen-fitness-studio",
+      category: "Fitness",
+      location: "Cairo, Egypt",
+      rating: 4.8,
+      image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop",
+      isPremium: true
+    },
+    {
+      name: "Serenity Spa",
+      slug: "serenity-spa",
+      category: "Spa and Recovery",
+      location: "Alexandria, Egypt",
+      rating: 4.9,
+      image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&auto=format&fit=crop",
+      isPremium: true
+    },
+    {
+      name: "Organic Harvest",
+      slug: "organic-harvest",
+      category: "Healthy Food",
+      location: "Giza, Egypt",
+      rating: 4.7,
+      image: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=800&auto=format&fit=crop",
+      isPremium: false
+    },
+    {
+      name: "HealthCare Plus",
+      slug: "healthcare-plus",
+      category: "Healthcare",
+      location: "Cairo, Egypt",
+      rating: 4.6,
+      image: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&auto=format&fit=crop",
+      isPremium: false
+    },
+    {
+      name: "Power Gym",
+      slug: "power-gym",
+      category: "Fitness",
+      location: "Giza, Egypt",
+      rating: 4.5,
+      image: "https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=800&auto=format&fit=crop",
+      isPremium: false
+    },
+    {
+      name: "Natural Beauty",
+      slug: "natural-beauty",
+      category: "Spa and Recovery",
+      location: "Cairo, Egypt",
+      rating: 4.7,
+      image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&auto=format&fit=crop",
+      isPremium: true
     }
-  });
-  
+  ];
+
   useEffect(() => {
+    const categoryFilter = searchParams.get("category");
     const searchFilter = searchParams.get("search");
+    
+    let filtered = stores;
+    
+    if (categoryFilter) {
+      filtered = filtered.filter(store => 
+        store.category.toLowerCase() === categoryFilter.toLowerCase()
+      );
+    }
+    
     if (searchFilter) {
+      const query = searchFilter.toLowerCase();
+      filtered = filtered.filter(store => 
+        store.name.toLowerCase().includes(query) ||
+        store.category.toLowerCase().includes(query) ||
+        store.location.toLowerCase().includes(query)
+      );
       setSearchQuery(searchFilter);
     }
+    
+    setFilteredStores(filtered);
   }, [searchParams]);
 
   const handleSearch = (query: string) => {
@@ -85,7 +137,7 @@ const Stores = () => {
             <StoresMap onVendorClick={(slug) => navigate(`/stores/${slug}`)} />
           </div>
 
-          {stores.length === 0 && !isLoading ? (
+          {filteredStores.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-lg text-muted-foreground">No stores found matching your criteria.</p>
             </div>
@@ -93,24 +145,13 @@ const Stores = () => {
             <>
               <h2 className="text-2xl font-bold mb-6">All Stores</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {isLoading ? (
-                  Array.from({ length: 6 }).map((_, i) => (
-                    <Skeleton key={i} className="h-64 w-full" />
-                  ))
-                ) : (
-                  stores.map((store) => (
-                    <StoreCard 
-                      key={store.id}
-                      name={store.name}
-                      category={store.category}
-                      location={`${store.area}, ${store.city}`}
-                      rating={4.5}
-                      image={store.image_url}
-                      isPremium={store.is_premium}
-                      onClick={() => navigate(`/stores/${store.slug}`)}
-                    />
-                  ))
-                )}
+                {filteredStores.map((store) => (
+                  <StoreCard 
+                    key={store.name} 
+                    {...store} 
+                    onClick={() => navigate(`/stores/${store.slug}`)}
+                  />
+                ))}
               </div>
             </>
           )}

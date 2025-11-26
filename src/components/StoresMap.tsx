@@ -1,21 +1,200 @@
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Activity, Heart, Leaf, Sparkles } from 'lucide-react';
 import cairoMapImage from '@/assets/cairo-map.png';
 
 interface Vendor {
-  id: string;
   name: string;
   slug: string;
   category: string;
-  area: string;
-  city: string;
-  map_x: number;
-  map_y: number;
-  is_premium: boolean;
+  location: string;
+  x: number; // position on map (0-100%)
+  y: number; // position on map (0-100%)
+  isPremium: boolean;
 }
+
+const vendors: Vendor[] = [
+  {
+    name: "Zen Fitness Studio",
+    slug: "zen-fitness-studio",
+    category: "Fitness",
+    location: "Cairo, Egypt",
+    x: 45,
+    y: 50,
+    isPremium: true
+  },
+  {
+    name: "Serenity Spa",
+    slug: "serenity-spa",
+    category: "Spa and Recovery",
+    location: "New Cairo, Egypt",
+    x: 75,
+    y: 45,
+    isPremium: true
+  },
+  {
+    name: "Organic Harvest",
+    slug: "organic-harvest",
+    category: "Healthy Food",
+    location: "Giza, Egypt",
+    x: 25,
+    y: 55,
+    isPremium: false
+  },
+  {
+    name: "HealthCare Plus",
+    slug: "healthcare-plus",
+    category: "Healthcare",
+    location: "Nasr City, Egypt",
+    x: 65,
+    y: 35,
+    isPremium: false
+  },
+  {
+    name: "Power Gym",
+    slug: "power-gym",
+    category: "Fitness",
+    location: "Heliopolis, Egypt",
+    x: 60,
+    y: 30,
+    isPremium: false
+  },
+  {
+    name: "Natural Beauty",
+    slug: "natural-beauty",
+    category: "Spa and Recovery",
+    location: "Zahraa Nasr City, Egypt",
+    x: 70,
+    y: 40,
+    isPremium: true
+  },
+  {
+    name: "Fresh Bites",
+    slug: "fresh-bites",
+    category: "Healthy Food",
+    location: "Cairo Festival City, Egypt",
+    x: 72,
+    y: 48,
+    isPremium: false
+  },
+  {
+    name: "Vitality Wellness",
+    slug: "vitality-wellness",
+    category: "Healthcare",
+    location: "New Cairo, Egypt",
+    x: 80,
+    y: 52,
+    isPremium: true
+  },
+  {
+    name: "Peak Performance",
+    slug: "peak-performance",
+    category: "Fitness",
+    location: "Maadi, Egypt",
+    x: 50,
+    y: 65,
+    isPremium: false
+  },
+  {
+    name: "The Spa Lounge",
+    slug: "spa-lounge",
+    category: "Spa and Recovery",
+    location: "Zamalek, Egypt",
+    x: 42,
+    y: 48,
+    isPremium: true
+  },
+  {
+    name: "Green Bowl",
+    slug: "green-bowl",
+    category: "Healthy Food",
+    location: "Heliopolis, Egypt",
+    x: 58,
+    y: 32,
+    isPremium: false
+  },
+  {
+    name: "Prime Medical",
+    slug: "prime-medical",
+    category: "Healthcare",
+    location: "Nasr City, Egypt",
+    x: 68,
+    y: 38,
+    isPremium: false
+  },
+  {
+    name: "Elite Fitness",
+    slug: "elite-fitness",
+    category: "Fitness",
+    location: "Gardenia Heights, Egypt",
+    x: 78,
+    y: 58,
+    isPremium: true
+  },
+  {
+    name: "Tranquil Retreat",
+    slug: "tranquil-retreat",
+    category: "Spa and Recovery",
+    location: "Maadi, Egypt",
+    x: 48,
+    y: 68,
+    isPremium: false
+  },
+  {
+    name: "Nourish Cafe",
+    slug: "nourish-cafe",
+    category: "Healthy Food",
+    location: "New Cairo, Egypt",
+    x: 76,
+    y: 50,
+    isPremium: true
+  },
+  {
+    name: "Health First Clinic",
+    slug: "health-first-clinic",
+    category: "Healthcare",
+    location: "Downtown Cairo, Egypt",
+    x: 40,
+    y: 52,
+    isPremium: false
+  },
+  {
+    name: "Iron Temple Gym",
+    slug: "iron-temple-gym",
+    category: "Fitness",
+    location: "Giza, Egypt",
+    x: 28,
+    y: 58,
+    isPremium: false
+  },
+  {
+    name: "Luxe Beauty Center",
+    slug: "luxe-beauty-center",
+    category: "Spa and Recovery",
+    location: "Heliopolis, Egypt",
+    x: 62,
+    y: 28,
+    isPremium: true
+  },
+  {
+    name: "Pure Organic Market",
+    slug: "pure-organic-market",
+    category: "Healthy Food",
+    location: "Nasr City, Egypt",
+    x: 66,
+    y: 42,
+    isPremium: false
+  },
+  {
+    name: "Care Plus Hospital",
+    slug: "care-plus-hospital",
+    category: "Healthcare",
+    location: "New Cairo, Egypt",
+    x: 82,
+    y: 55,
+    isPremium: true
+  }
+];
 
 interface StoresMapProps {
   onVendorClick: (slug: string) => void;
@@ -26,18 +205,7 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-
-  const { data: vendors = [] } = useQuery({
-    queryKey: ['vendors'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('vendors')
-        .select('*');
-      
-      if (error) throw error;
-      return data || [];
-    }
-  });
+  const mapRef = useRef<HTMLDivElement>(null);
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -150,6 +318,7 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
       </div>
       
       <div 
+        ref={mapRef}
         className="relative w-full h-[500px] rounded-lg overflow-hidden border cursor-move select-none bg-muted"
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
@@ -185,11 +354,11 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
             
             return (
               <div
-                key={vendor.id}
+                key={vendor.slug}
                 className="absolute group cursor-pointer"
                 style={{
-                  left: `${vendor.map_x}%`,
-                  top: `${vendor.map_y}%`,
+                  left: `${vendor.x}%`,
+                  top: `${vendor.y}%`,
                   transform: 'translate(-50%, -50%)'
                 }}
                 onClick={(e) => {
@@ -200,7 +369,7 @@ const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
                 {/* Marker pin */}
                 <div className={`relative flex items-center justify-center w-10 h-10 bg-background border-2 border-current ${colorClass} rounded-full shadow-lg transition-transform group-hover:scale-110`}>
                   <Icon className="h-5 w-5" />
-                  {vendor.is_premium && (
+                  {vendor.isPremium && (
                     <div className="absolute -top-1 -right-1 w-3 h-3 bg-secondary rounded-full border-2 border-background" />
                   )}
                 </div>
