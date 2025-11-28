@@ -134,7 +134,10 @@ const Stores = () => {
         <div className="container mx-auto px-4 py-12">
           <div className="mb-12">
             <h2 className="text-2xl font-bold mb-6">Find Stores Near You</h2>
-            <StoresMap onVendorClick={(slug) => navigate(`/stores/${slug}`)} />
+            <StoresMap 
+              onVendorClick={(slug) => navigate(`/stores/${slug}`)} 
+              initialCategory={searchParams.get("category") || undefined}
+            />
           </div>
 
           {filteredStores.length === 0 ? (

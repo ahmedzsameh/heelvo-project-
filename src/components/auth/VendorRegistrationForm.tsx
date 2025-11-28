@@ -4,7 +4,9 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2 } from "lucide-react";
+import { VendorTermsDialog } from "./VendorTermsDialog";
 
 interface VendorRegistrationFormProps {
   onSubmit: (data: VendorFormData) => Promise<void>;
@@ -53,6 +55,8 @@ export const VendorRegistrationForm = ({ onSubmit, loading }: VendorRegistration
     city: "",
     website: ""
   });
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [termsDialogOpen, setTermsDialogOpen] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -223,10 +227,36 @@ export const VendorRegistrationForm = ({ onSubmit, loading }: VendorRegistration
         </div>
       </div>
 
-      <Button type="submit" className="w-full" disabled={loading}>
+      <div className="flex items-start space-x-2 space-x-reverse">
+        <Checkbox 
+          id="terms" 
+          checked={acceptedTerms}
+          onCheckedChange={(checked) => setAcceptedTerms(checked as boolean)}
+          required
+        />
+        <div className="grid gap-1.5 leading-none">
+          <label
+            htmlFor="terms"
+            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+          >
+            I agree to the{" "}
+            <button
+              type="button"
+              onClick={() => setTermsDialogOpen(true)}
+              className="text-primary hover:underline font-semibold"
+            >
+              Vendor Terms and Conditions
+            </button>
+          </label>
+        </div>
+      </div>
+
+      <Button type="submit" className="w-full" disabled={loading || !acceptedTerms}>
         {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
         Submit Application
       </Button>
+
+      <VendorTermsDialog open={termsDialogOpen} onOpenChange={setTermsDialogOpen} />
     </form>
   );
 };

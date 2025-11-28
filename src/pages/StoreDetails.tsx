@@ -222,8 +222,18 @@ const StoreDetails = () => {
 
   const handleReviewSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log({ rating, review });
-    // Here you would submit to your backend
+    if (rating === 0) {
+      toast({
+        title: "Rating required",
+        description: "Please select a star rating before submitting your review.",
+        variant: "destructive"
+      });
+      return;
+    }
+    toast({
+      title: "Review submitted",
+      description: "Thank you for your feedback!"
+    });
     setRating(0);
     setReview("");
   };
@@ -284,12 +294,12 @@ const StoreDetails = () => {
         </div>
 
         {/* Store Info Card */}
-        <div className="container mx-auto px-4">
-          <Card className="relative mb-8 p-6 bg-background">
-            <div className="flex items-start gap-6">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <Card className="relative mb-8 p-4 md:p-6 bg-background">
+            <div className="flex flex-col md:flex-row items-start gap-4 md:gap-6">
               {/* Logo */}
-              <div className="relative">
-                <div className="h-24 w-24 rounded-full border-4 border-background overflow-hidden bg-white">
+              <div className="relative flex-shrink-0">
+                <div className="h-20 w-20 md:h-24 md:w-24 rounded-full border-4 border-background overflow-hidden bg-white">
                   <img 
                     src={store.logo} 
                     alt={`${store.name} logo`}
@@ -299,22 +309,22 @@ const StoreDetails = () => {
               </div>
 
               {/* Store Details */}
-              <div className="flex-1">
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h1 className="text-3xl font-bold mb-2">{store.name}</h1>
-                    <div className="flex items-center gap-4 mb-3">
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-col md:flex-row items-start justify-between gap-4 mb-4">
+                  <div className="min-w-0 flex-1">
+                    <h1 className="text-2xl md:text-3xl font-bold mb-2 break-words">{store.name}</h1>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-3">
                       <a href={`tel:${store.phone}`} className="flex items-center gap-2 text-muted-foreground hover:text-primary">
-                        <Phone className="h-4 w-4" />
-                        <span className="text-sm">{store.phone}</span>
+                        <Phone className="h-4 w-4 flex-shrink-0" />
+                        <span className="text-sm truncate">{store.phone}</span>
                       </a>
                       <a href={`mailto:${store.email}`} className="flex items-center gap-2 text-muted-foreground hover:text-primary">
-                        <Mail className="h-4 w-4" />
-                        <span className="text-sm">{store.email}</span>
+                        <Mail className="h-4 w-4 flex-shrink-0" />
+                        <span className="text-sm truncate">{store.email}</span>
                       </a>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                      <Star className="h-5 w-5 fill-yellow-400 text-yellow-400 flex-shrink-0" />
                       <span className="font-semibold">{store.rating}</span>
                       <span className="text-sm text-muted-foreground">({store.reviews} reviews)</span>
                     </div>
@@ -324,35 +334,36 @@ const StoreDetails = () => {
                     variant={isFavorite ? "default" : "outline"} 
                     size="icon"
                     onClick={() => setIsFavorite(!isFavorite)}
+                    className="flex-shrink-0"
                   >
                     <Heart className={`h-5 w-5 ${isFavorite ? 'fill-current' : ''}`} />
                   </Button>
                 </div>
                 
-                <p className="text-muted-foreground">{store.description}</p>
+                <p className="text-muted-foreground break-words">{store.description}</p>
               </div>
             </div>
           </Card>
 
           {/* Tabs Section */}
-          <Tabs defaultValue="menu" className="mb-12">
-            <TabsList className="w-full justify-start border-b rounded-none h-auto p-0 bg-transparent">
-              <TabsTrigger value="menu" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary">
+          <Tabs defaultValue="menu" className="mb-12 max-w-7xl">
+            <TabsList className="w-full justify-start border-b rounded-none h-auto p-0 bg-transparent overflow-x-auto">
+              <TabsTrigger value="menu" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap">
                 Menu
               </TabsTrigger>
-              <TabsTrigger value="offers" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary">
+              <TabsTrigger value="offers" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap">
                 Offers
               </TabsTrigger>
-              <TabsTrigger value="coupons" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary">
+              <TabsTrigger value="coupons" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap">
                 Coupons
                 {store.coupons.length > 0 && (
                   <Badge className="ml-2" variant="secondary">{store.coupons.length}</Badge>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="events" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary">
+              <TabsTrigger value="events" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap">
                 Events
               </TabsTrigger>
-              <TabsTrigger value="articles" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary">
+              <TabsTrigger value="articles" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap">
                 Articles
               </TabsTrigger>
             </TabsList>
@@ -429,7 +440,7 @@ const StoreDetails = () => {
           </Tabs>
 
           {/* Location Section */}
-          <div className="grid lg:grid-cols-2 gap-8 mb-12">
+          <div className="grid lg:grid-cols-2 gap-8 mb-12 max-w-7xl">
             <Card className="p-6">
               <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
                 <MapPin className="h-6 w-6" />
@@ -498,7 +509,7 @@ const StoreDetails = () => {
           </div>
 
           {/* Reviews Section */}
-          <Card className="p-6 mb-12">
+          <Card className="p-4 md:p-6 mb-12 max-w-7xl">
             <h2 className="text-2xl font-bold mb-6">Customer Reviews</h2>
             
             {/* Write a Review Form */}
