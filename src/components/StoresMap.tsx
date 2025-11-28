@@ -198,10 +198,11 @@ const vendors: Vendor[] = [
 
 interface StoresMapProps {
   onVendorClick: (slug: string) => void;
+  initialCategory?: string;
 }
 
-const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick }) => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+const StoresMap: React.FC<StoresMapProps> = ({ onVendorClick, initialCategory }) => {
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'all');
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });

@@ -16,7 +16,6 @@ const Footer = () => {
             <h4 className="font-semibold mb-4">Platform</h4>
             <ul className="space-y-2 text-sm">
               <li><Link to="/stores" className="text-muted-foreground hover:text-primary">Stores</Link></li>
-              <li><Link to="/offers" className="text-muted-foreground hover:text-primary">Offers</Link></li>
               <li><Link to="/coupons" className="text-muted-foreground hover:text-primary">Coupons</Link></li>
               <li><Link to="/events" className="text-muted-foreground hover:text-primary">Events</Link></li>
             </ul>
