@@ -3,6 +3,7 @@ import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { VendorSidebar } from './VendorSidebar';
 import { UserMenu } from '../UserMenu';
 import Footer from '../Footer';
+import heelvoLogo from "@/assets/heelvo-logo.png";
 
 interface VendorLayoutProps {
   children: ReactNode;
@@ -20,7 +21,7 @@ const VendorLayout = ({ children }: VendorLayoutProps) => {
             <div className="flex items-center gap-4">
               <SidebarTrigger />
               <div className="flex items-center gap-2">
-                <span className="text-xl font-bold text-primary">HEELVO</span>
+                <img src={heelvoLogo} alt="Heelvo" className="h-7 w-auto" />
                 <span className="text-sm text-muted-foreground hidden sm:block">Vendor Dashboard</span>
               </div>
             </div>
