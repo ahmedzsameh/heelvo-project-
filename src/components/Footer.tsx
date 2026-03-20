@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import heelvoLogo from "@/assets/heelvo-logo.png";
 
 const Footer = () => {
   return (
