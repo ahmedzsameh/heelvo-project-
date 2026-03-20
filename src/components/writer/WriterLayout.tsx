@@ -3,6 +3,7 @@ import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { WriterSidebar } from './WriterSidebar';
 import { UserMenu } from '../UserMenu';
 import Footer from '../Footer';
+import heelvoLogo from "@/assets/heelvo-logo.png";
 
 interface WriterLayoutProps {
   children: ReactNode;
