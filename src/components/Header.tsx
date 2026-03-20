@@ -40,11 +40,8 @@ const Header = () => {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link to="/" className="flex items-center space-x-2">
-          <div className="text-2xl font-bold">
-            <span className="text-primary">HEELVO</span>
-          </div>
-          <span className="text-sm text-muted-foreground hidden sm:block">Wellness Platform</span>
+        <Link to="/" className="flex items-center">
+          <img src={heelvoLogo} alt="Heelvo" className="h-8 w-auto" />
         </Link>
         
         {!isSpecialRole && (
