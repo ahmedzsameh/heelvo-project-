@@ -3,6 +3,7 @@ import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { VendorSidebar } from './VendorSidebar';
 import { UserMenu } from '../UserMenu';
 import Footer from '../Footer';
+import heelvoLogo from "@/assets/heelvo-logo.png";
 
 interface VendorLayoutProps {
   children: ReactNode;
