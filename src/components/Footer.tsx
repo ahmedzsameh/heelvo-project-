@@ -7,7 +7,7 @@ const Footer = () => {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div>
-            <img src={heelvoLogo} alt="Heelvo" className="h-10 w-auto mb-4" />
+            <img src={heelvoLogo} alt="Heelvo" className="h-16 w-auto mb-4" />
             <p className="text-sm text-muted-foreground">
               Your trusted wellness platform connecting you with the best health and wellness stores.
             </p>

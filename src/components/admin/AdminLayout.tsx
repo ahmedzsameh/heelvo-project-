@@ -21,7 +21,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
             <div className="flex items-center gap-4">
               <SidebarTrigger />
               <div className="flex items-center gap-2">
-                <img src={heelvoLogo} alt="Heelvo" className="h-9 w-auto" />
+                <img src={heelvoLogo} alt="Heelvo" className="h-10 w-auto" />
                 <span className="text-sm text-muted-foreground hidden sm:block">Admin Dashboard</span>
               </div>
             </div>
